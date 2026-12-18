@@ -29,7 +29,7 @@ namespace Wjybxx.BigCat.Assetor
 /// <summary>
 /// 资源句柄
 /// </summary>
-public readonly struct AssetHandle : IEquatable<AssetHandle>
+public readonly struct AssetHandle : IEquatable<AssetHandle>, IDisposable
 {
     private static uint _nextId; // 理论上int也足够，客户端程序通常不会长久运行
 
@@ -115,7 +115,7 @@ public readonly struct AssetHandle : IEquatable<AssetHandle>
     /// 获取关联的主资产对象
     /// 
     /// 1.加载完成之前返回null。
-    /// 2.如果资源类型不匹配，也返回null（Null更高效）。
+    /// 2.如果资源类型不匹配（和请求路径不同），则抛出异常。
     /// 3.如果任务执行失败，也返回null。
     /// </summary>
     public Object Asset {
@@ -257,6 +257,10 @@ public readonly struct AssetHandle : IEquatable<AssetHandle>
     public void Release(int count = 1) {
         // 允许Null句柄安全调用
         _provider?.Release(this, count);
+    }
+
+    public void Dispose() {
+        _provider?.Release(this, 1);
     }
 
     /// <summary>

@@ -25,9 +25,9 @@ using Wjybxx.Commons;
 namespace Wjybxx.BigCatTool
 {
 /// <summary>
-///
+/// 杂项工具类
 /// </summary>
-public class ToolUtil
+public class MiscUtil
 {
     #region 字符串
 
@@ -105,15 +105,8 @@ public class ToolUtil
         char firstChar = str[0];
         char lastChar = str[str.Length - 1];
         if (firstChar == '"' && lastChar == '"') {
-            if (trim) {
-                int start = IndexOfNonWhitespace(str, 0);
-                int end = LastIndexOfNonWhitespace(str);
-                if (start < 0) {
-                    return "";
-                }
-                return str.Substring2(start, end);
-            }
-            return str.Substring2(1, str.Length - 1);
+            str = str.Substring2(1, str.Length - 1);
+            return trim ? str.Trim() : str;
         }
         return str;
     }
@@ -196,7 +189,7 @@ public class ToolUtil
         if (File.Exists(sourcePath)) {
             CopyFile(sourcePath, destPath, overwrite);
         } else if (Directory.Exists(sourcePath)) {
-            CopyDirectory( sourcePath, destPath, overwrite);
+            CopyDirectory(sourcePath, destPath, overwrite);
         } else {
             throw new FileNotFoundException(sourcePath);
         }
@@ -304,8 +297,8 @@ public class ToolUtil
     /// 移动文件
     /// </summary>
     public static void MoveFile(string filePath, string destPath, bool overwrite = true) {
-        if (overwrite && File.Exists(filePath)) {
-            File.Delete(filePath); // 旧API不支持传overwrite参数
+        if (overwrite && File.Exists(destPath)) {
+            File.Delete(destPath); // 旧API不支持传overwrite参数
         }
         FileInfo fileInfo = new FileInfo(filePath);
         fileInfo.MoveTo(destPath);
@@ -360,7 +353,7 @@ public class ToolUtil
     /// </summary>
     /// <param name="path"></param>
     /// <returns></returns>
-    public static string GetLastDirectoryName(string path) {
+    public static string? GetLastDirectoryName(string path) {
         string directoryName = Path.GetDirectoryName(path);
         return string.IsNullOrEmpty(directoryName) ? null : Path.GetFileName(directoryName);
     }

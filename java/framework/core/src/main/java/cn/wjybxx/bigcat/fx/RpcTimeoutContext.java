@@ -26,7 +26,7 @@ import cn.wjybxx.concurrent.IPromise;
  * 该对象仅用于框架层，不可暴露给用户。
  */
 @Internal
-public final class RpcRequestStub implements IndexedElement {
+public final class RpcTimeoutContext implements IndexedElement {
 
     public int qIndex = IndexedElement.INDEX_NOT_FOUND;
     public IPromise<?> promise;
@@ -43,7 +43,7 @@ public final class RpcRequestStub implements IndexedElement {
     /** 方法id */
     public int methodId;
 
-    public RpcRequestStub() {
+    public RpcTimeoutContext() {
     }
 
     @Override
@@ -68,7 +68,7 @@ public final class RpcRequestStub implements IndexedElement {
         methodId = 0;
     }
 
-    public static int compare(RpcRequestStub lhs, RpcRequestStub rhs) {
+    public static int compare(RpcTimeoutContext lhs, RpcTimeoutContext rhs) {
         if (lhs == rhs) return 0;
         // 先比较超时时间
         int r = Long.compare(lhs.deadline, rhs.deadline);

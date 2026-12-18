@@ -28,7 +28,7 @@ public interface IDataModelListener
     /// <summary>
     /// 数据发生变更
     /// </summary>
-    /// <param name="eventData">事件数据（额外数据）</param>
-    void OnDataChanged(object? eventData = null);
+    /// <param name="eventArgs">事件数据（额外数据）</param>
+    void OnDataChanged(object? eventArgs = null);
 }
 }

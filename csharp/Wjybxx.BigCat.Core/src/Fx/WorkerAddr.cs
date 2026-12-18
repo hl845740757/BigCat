@@ -54,11 +54,6 @@ public readonly struct WorkerAddr : IEquatable<WorkerAddr>
         this.workerId = workerId;
     }
 
-    public WorkerAddr(IDsonObjectReader reader) {
-        nodeId = reader.ReadInt("nid");
-        workerId = reader.ReadString("wid");
-    }
-
     #region equals
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

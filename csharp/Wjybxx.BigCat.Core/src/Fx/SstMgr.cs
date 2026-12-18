@@ -140,6 +140,7 @@ public static class SstMgr
     /// </summary>
     public static void Dispose() {
         sstStream?.Dispose();
+        locationId2ItemMap.Clear();
     }
 
     /// <summary>

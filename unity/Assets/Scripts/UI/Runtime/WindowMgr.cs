@@ -743,6 +743,7 @@ public class WindowMgr
         public readonly string windowAddr;
         public readonly WindowOpenArgs openArgs;
         public readonly double expireTime;
+        private bool disposed;
 
         public LoadingTask(string windowAddr, WindowOpenArgs openArgs,
                            double expireTime) {
@@ -752,6 +753,10 @@ public class WindowMgr
         }
 
         public void Dispose() {
+            if (disposed) {
+                return; // 超时清理后，迟到的加载完成回调可能再次触发Dispose，避免二次Release
+            }
+            disposed = true;
             openArgs.assetHandle.Release();
         }
     }

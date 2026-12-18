@@ -24,6 +24,10 @@ using Wjybxx.Disruptor;
 
 namespace Wjybxx.BigCat.Unity
 {
+/// <summary>
+/// UnityWorker构建器。
+/// 不设置<see cref="WorkerBuilder.Parent"/>时构建独立Worker（纯客户端），此时无需创建Node。
+/// </summary>
 public class UnityWorkerBuilder : WorkerBuilder
 {
     public UnityWorkerBuilder(Thread thread)

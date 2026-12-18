@@ -42,5 +42,9 @@ public enum BuildErrorCodec
     /// 索引冲突
     /// </summary>
     IndexConflict = 101,
+    /// <summary>
+    /// AssetBundle构建失败
+    /// </summary>
+    BundleBuildFailed = 102,
 }
 }

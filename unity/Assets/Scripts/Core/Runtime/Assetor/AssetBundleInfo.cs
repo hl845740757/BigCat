@@ -431,6 +431,10 @@ public sealed class AssetBundleInfo
                     reader.ReadEndArray();
                     break;
                 }
+                default: {
+                    reader.SkipValue();
+                    break;
+                }
             }
         }
         reader.ReadEndObject();

@@ -201,9 +201,6 @@ public class RpcServiceProcessor : ISourceGenerator
                 continue;
             }
             int methodId = GetMethodId(method, annoValueMap);
-            if (methodId == 0) { // 未正确初始化
-                continue;
-            }
             if (method.IsStatic) { // 不可以是静态的
                 ReportDiagnostic(DiagnosticSeverity.Error, method, 1001, "RpcMethod: method can't be static!");
                 continue;
@@ -212,8 +209,9 @@ public class RpcServiceProcessor : ISourceGenerator
                 ReportDiagnostic(DiagnosticSeverity.Error, method, 1002, "RpcMethod: method must be public!");
                 continue;
             }
-            if (methodId < 0 || methodId > 9999) {
-                ReportDiagnostic(DiagnosticSeverity.Error, method, 1003, "RpcMethod: id must between [0,9999]!");
+            // 注意：MethodId的取值范围是[1,9999]（见RpcMethodAttribute），0通常是未声明MethodId —— 显式报错而不是静默跳过
+            if (methodId < 1 || methodId > 9999) {
+                ReportDiagnostic(DiagnosticSeverity.Error, method, 1003, "RpcMethod: methodId must between [1,9999]!");
                 continue;
             }
             if (!methodIdSet.Add(methodId)) { // 同一个类中的方法id不可以重复

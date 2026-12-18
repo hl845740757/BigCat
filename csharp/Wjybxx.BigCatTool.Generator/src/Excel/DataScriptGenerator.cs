@@ -113,11 +113,11 @@ public class DataScriptGenerator : ISheetProcessor
             }
             if (!singleFileMode) {
                 string path = Path.Combine(_cfg.outPath, grouping.Key + ".ds");
-                File.WriteAllLines(path, lines.ToArray(), ToolUtil.ENCODING_UTF8);
+                File.WriteAllLines(path, lines.ToArray(), MiscUtil.ENCODING_UTF8);
             }
         }
         if (singleFileMode) {
-            File.WriteAllLines(_cfg.outPath, lines.ToArray(), ToolUtil.ENCODING_UTF8);
+            File.WriteAllLines(_cfg.outPath, lines.ToArray(), MiscUtil.ENCODING_UTF8);
         }
     }
 
@@ -226,16 +226,27 @@ public class DataScriptGenerator : ISheetProcessor
 
     /// <summary>
     /// 字段元数据的Hash
-    /// 
+    ///
     /// 我们需要将其添加到生成的Class类型信息中，或是注解-或是静态字段
     /// </summary>
     /// <param name="fields"></param>
     /// <returns></returns>
     public static int GetHashCode(List<DSField> fields) {
-        int hash = 1;
+        const uint prime = 16777619;
+        uint hash = 2166136261;
         foreach (DSField field in fields) {
-            hash = hash * 31 + field.TypeSymbol.GetHashCode();
-            hash = hash * 31 + field.Name.GetHashCode();
+            hash = (hash ^ FnvHash(field.TypeSymbol)) * prime;
+            hash = (hash ^ FnvHash(field.Name)) * prime;
+        }
+        return (int)hash;
+    }
+
+    /** 字符串的确定性哈希（FNV-1a，跨进程稳定） */
+    private static uint FnvHash(string value) {
+        const uint prime = 16777619;
+        uint hash = 2166136261;
+        foreach (char c in value) {
+            hash = (hash ^ c) * prime;
         }
         return hash;
     }

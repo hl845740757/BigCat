@@ -54,7 +54,7 @@ public sealed class VariableCfg
 
     /// <summary>
     /// 是否初始化为null
-    /// (作用于字段自身)
+    /// (作用于字段自身，主要用于string/List/Map)
     /// </summary>
     public bool initNull;
     /// <summary>
@@ -86,7 +86,11 @@ public sealed class VariableCfg
     /// </summary>
     public bool isSheet;
     /// <summary>
-    /// 资产路径类型
+    /// 编辑器下是否隐藏
+    /// </summary>
+    public bool hideInEditor;
+    /// <summary>
+    /// 资产路径类型（主要解决的是List元素的）
     /// </summary>
     public ObjectPathType pathType;
 
@@ -162,7 +166,7 @@ public sealed class VariableCfg
     /// 最大高度
     /// </summary>
     public DsonNumber maxHeight;
-    
+
     /// <summary>
     /// 标签边距 - 表单模式下生效
     /// </summary>
@@ -172,10 +176,10 @@ public sealed class VariableCfg
     /// </summary>
     public List<DsonNumber> labelMargins;
     /// <summary>
-    /// Vector等原子结构的标签
+    /// Vector等原子结构的标签(最好还是单字符，边距不易调整)
     /// </summary>
     public List<string> labels;
-    
+
     /// <summary>
     /// 投影Dson类型
     /// 
@@ -205,7 +209,7 @@ public sealed class VariableCfg
     private Func<string, string> _stringPopNameFunc;
 
     public Func<int, string> intPopNameFunc => _intPopNameFunc ??= value => {
-        int index = intPopValues.IndexOf(value);
+        int index = intPopValues.IndexOf(value); // 考虑二分?
         return index < 0 ? value.ToString() : popNames[index]; // 可能是失效值
     };
     public Func<string, string> stringPopNameFunc => _stringPopNameFunc ??= value => {
@@ -324,6 +328,8 @@ public sealed class VariableCfg
         cfg.intPopValues = new List<int>(enumValues.Count);
         for (int index = 0; index < enumValues.Count; index++) {
             DSEnumValue enumValue = enumValues[index];
+            if (IsHideInEditor(enumValue)) continue;
+            //
             cfg.intPopValues.Add(enumValue.Number);
             cfg.popNames.Add(GetEnumDisplayName(enumValue));
         }
@@ -333,6 +339,8 @@ public sealed class VariableCfg
             string[] maskNames = new string[32];
             foreach (DSEnumValue enumValue in element.GetEnumValues()) {
                 if (!MathCommon.IsPowerOfTwo(enumValue.Number)) continue;
+                if (IsHideInEditor(enumValue)) continue;
+                //
                 int bitIndex = MathCommon.NumberOfTrailingZeros(enumValue.Number);
                 maskNames[bitIndex] = GetEnumDisplayName(enumValue);
                 maxIndex = Math.Max(maxIndex, bitIndex);
@@ -357,6 +365,11 @@ public sealed class VariableCfg
                 cfg.maskNames.Add(maskName);
             }
         }
+    }
+
+    private static bool IsHideInEditor(DSElement element) {
+        Annotation annotation = element.GetAnnotation(DSAnnotations.EDITOR);
+        return annotation != null && Annotation.GetBool(annotation.AsObject(), DSAnnotations.KEY_HIDE);
     }
 
     private static string GetEnumDisplayName(DSElement element) {
@@ -510,7 +523,8 @@ public sealed class VariableCfg
         if (dsonObject.TryGetValue(DSAnnotations.KEY_DISPLAY_TYPE, out dsonValue)) {
             cfg.displayType = Enum.Parse<DisplayType>(dsonValue.AsString(), true);
         }
-        if (dsonObject.TryGetValue(DSAnnotations.KEY_DISPLAY_NAME, out dsonValue)) {
+        if (dsonObject.TryGetValue(DSAnnotations.KEY_DISPLAY_NAME, out dsonValue)
+            || dsonObject.TryGetValue("name", out dsonValue)) {
             cfg.displayName = dsonValue.AsString();
         }
         if (dsonObject.TryGetValue(DSAnnotations.KEY_TOOLTIP, out dsonValue)) {
@@ -539,6 +553,8 @@ public sealed class VariableCfg
         cfg.isInteger = Annotation.GetBool(dsonObject, DSAnnotations.KEY_IS_INTEGER);
         cfg.isFolder = Annotation.GetBool(dsonObject, DSAnnotations.KEY_IS_FOLDER);
         cfg.isSheet = Annotation.GetBool(dsonObject, DSAnnotations.KEY_IS_SHEET);
+        cfg.hideInEditor = Annotation.GetBool(dsonObject, DSAnnotations.KEY_HIDE)
+                           || DSUtil.IsNonSerialized(element.OriginDefine);
         //
         if (dsonObject.TryGetValue(DSAnnotations.KEY_MIN_WIDTH, out dsonValue)) {
             cfg.minWidth = dsonValue.AsNumber();
@@ -590,7 +606,7 @@ public sealed class FieldPortCfg
     public Side side = Side.Right; // 端口的显示位置
     public bool distinct; // 是否去重
     public bool expanded; // 是否默认展开 - 同侧只能出现一个默认展开端口
-    public string remap; // 端口重映射 - 该路径指向的字段才是真正的端口字段；选中端口时，可以直接配置该字段的属性
+    public string redirect; // 端口重定向 - 表示List的元素不直接是Port，而是Port的容器，可以选中Port配置Item的属性
 }
 
 /// <summary>

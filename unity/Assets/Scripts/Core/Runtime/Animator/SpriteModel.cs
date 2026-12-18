@@ -115,8 +115,10 @@ public sealed class SpriteModel : ScriptableObject
             if (!motion.clip) {
                 continue;
             }
-            // name池化 - 为空的情况下默认为动画名
-            motion.name = string.IsNullOrEmpty(motion.name) ? motion.clip.name : motion.name;
+            // 未指定动作名的情况下使用动画名
+            if (string.IsNullOrEmpty(motion.name)) {
+                motion.name = motion.clip.name;
+            }
             motionList[index] = motion;
             motionDic.TryAdd(motion.name, motion); // 特殊动作放前面
         }
@@ -172,7 +174,12 @@ public sealed class SpriteModel : ScriptableObject
             if (existNames.Contains(clip.name)) {
                 continue;
             }
-            SpriteMotionRedir motion = new SpriteMotionRedir() { name = clip.name, clip = clip };
+            SpriteMotionRedir motion = new SpriteMotionRedir()
+            {
+                name = clip.name,
+                clip = clip,
+                wrapMode = clip.loop ? EWrapMode.Loop : EWrapMode.StopAtEnd,
+            };
             motionList.Add(motion);
         }
         EditorUtility.SetDirty(this);

@@ -19,6 +19,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
@@ -672,24 +673,15 @@ public sealed class DataGraph
         } else {
             CreateValues(variable);
         }
-        // 默认值支持
+        // 默认值支持 - 集合元素的默认值应该独立配置
         DSFile enclosingFile = type.GetEnclosingFile();
         DSInst inst;
         if ((inst = enclosingFile.GetInst(type.Name)) != null) {
             ResetVariable(variable, inst.DsonValue);
         }
         // 特殊默认值
-        if (variableCfg.pathType != 0) {
+        if (variableCfg.pathType != 0 && type == GetObjectPathType()) {
             variable.objectPathValue = new ObjectPath() { type = (int)variableCfg.pathType };
-        }
-        // 覆盖字段端口名
-        if (variableCfg.portNameRemap != null) {
-            foreach (var pair in variableCfg.portNameRemap) {
-                Variable nestedValue = variable.FindValue(pair.Key);
-                if (nestedValue != null) {
-                    nestedValue.displayName = pair.Value;
-                }
-            }
         }
         return variable;
     }
@@ -1002,6 +994,8 @@ public sealed class DataGraph
         DsonArray<string> collection = Dsons.ReadCollection(textReader);
         Close();
         Import(collection);
+        // Save时会按照LocalId排序，避免新增节点插入在前面，除非用户手动修改LocalId
+        _nextLocalId = nodeList.Select(e => e.localId).Max();
     }
 
     private void Import(DsonArray<string> collection) {

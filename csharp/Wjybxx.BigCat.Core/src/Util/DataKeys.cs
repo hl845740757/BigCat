@@ -18,6 +18,7 @@
 
 using System;
 using System.Collections.Concurrent;
+using System.Collections.Generic;
 using Wjybxx.Commons;
 
 #if UNITY_2021_3_OR_NEWER
@@ -51,8 +52,8 @@ public static class DataKeys
     public const int TYPE_BOOL = 5;
     public const int TYPE_STRING = 6;
     public const int TYPE_OBJECT = 7;
-    private const int TYPE_NULLABLE = 8;
 
+    public const int TYPE_FIXED64 = 8;
     public const int TYPE_UINT32 = 9;
     public const int TYPE_UINT64 = 10;
 
@@ -67,9 +68,7 @@ public static class DataKeys
     public const int TYPE_COLOR = 17;
     public const int TYPE_COLOR32 = 18;
     public const int TYPE_RECT = 19;
-    public const int TYPE_KEY_CODE = 20;
-
-    public const int TYPE_BITSET = 21;
+    public const int TYPE_ENUM = 20;
 
     #region 池化
 
@@ -139,7 +138,7 @@ public static class DataKeys
     }
 
     public static DataKey<string> NewStringKey(string name) {
-        return new StringKey(name);
+        return new ObjectKey<string>(name);
     }
 
     public static DataKey<object> NewObjectKey(string name) {
@@ -147,6 +146,9 @@ public static class DataKeys
     }
 
     public static DataKey<T> NewObjectKey<T>(string name) {
+        if (typeof(T).IsPrimitive) {
+            throw new ArgumentException(typeof(T).Name);
+        }
         return new ObjectKey<T>(name);
     }
 
@@ -158,7 +160,25 @@ public static class DataKeys
         return new ULongKey(name);
     }
 
+    public static DataKey<Fixed64> NewFixed64Key(string name) {
+        return new Fixed64Key(name);
+    }
+
+    /// <summary>
+    /// 创建一个枚举值键
+    /// 1.如果存在非
+    /// 如果是Flags类型枚举，可能产生装箱（非预定义枚举值需要ToObject）。
+    /// 2.虽然提供了枚举键支持，但还是不推荐大规模使用；上层显式类型转换更安全，也更高效。
+    /// </summary>
+    public static DataKey<T> NewEnumKey<T>(string name) where T : struct, Enum {
+        return new EnumKey<T>(name);
+    }
+
 #if UNITY_2021_3_OR_NEWER
+    public static DataKey<Vector2> NewVector2Key(string name) {
+        return new Vector2Key(name);
+    }
+
     public static DataKey<Vector3> NewVector3Key(string name) {
         return new Vector3Key(name);
     }
@@ -169,10 +189,6 @@ public static class DataKeys
 
     public static DataKey<Quaternion> NewQuaternionKey(string name) {
         return new QuaternionKey(name);
-    }
-
-    public static DataKey<Vector2> NewVector2Key(string name) {
-        return new Vector2Key(name);
     }
 
     public static DataKey<Vector2Int> NewVector2IntKey(string name) {
@@ -194,15 +210,7 @@ public static class DataKeys
     public static DataKey<Rect> NewRectKey(string name) {
         return new RectKey(name);
     }
-
-    public static DataKey<KeyCode> NewKeyCodeKey(string name) {
-        return new KeyCodeKey(name);
-    }
 #endif
-
-    public static DataKey<GBitSet> NewGBitSetKey(string name) {
-        return new BitSetKey(name);
-    }
 
     #endregion
 
@@ -292,7 +300,7 @@ public static class DataKeys
         }
     }
 
-    public class StringKey : DataKey<string>
+    private class StringKey : DataKey<string>
     {
         public StringKey(string name) : base(name) {
         }
@@ -334,29 +342,74 @@ public static class DataKeys
         }
     }
 
-    public class BitSetKey : DataKey<GBitSet>
+    public class Fixed64Key : DataKey<Fixed64>
     {
-        public BitSetKey(string name) : base(name) {
+        public Fixed64Key(string name) : base(name) {
         }
 
-        public override GBitSet Unbox(in UnionValue boxedValue) {
-            return new GBitSet()
-            {
-                LowBits = boxedValue.lv1,
-                HighBits = boxedValue.lv2,
-            };
+        public override Fixed64 Unbox(in UnionValue boxedValue) {
+            return new Fixed64(boxedValue.lv1);
         }
 
-        public override UnionValue Box(GBitSet value) {
-            return new UnionValue(TYPE_BITSET)
-            {
-                lv1 = value.LowBits,
-                lv2 = value.HighBits,
-            };
+        public override UnionValue Box(Fixed64 value) {
+            return new UnionValue(TYPE_FIXED64) { lv1 = value.rawValue };
+        }
+    }
+
+    public class EnumKey<T> : DataKey<T> where T : struct, Enum
+    {
+        private static readonly IDictionary<int, T> enumValues;
+
+        static EnumKey() {
+            T[] values = EnumUtil.GetValues<T>();
+            enumValues = new Dictionary<int, T>(values.Length);
+            foreach (T value in values) {
+                enumValues.Add(value.GetHashCode(), value);
+            }
+        }
+
+        public EnumKey(string name) : base(name) {
+        }
+
+        public override T Unbox(in UnionValue boxedValue) {
+            int number = boxedValue.val;
+            if (number == 0) {
+                return default;
+            }
+            if (enumValues.TryGetValue(number, out T value)) {
+                return value;
+            }
+            return (T)Enum.ToObject(typeof(T), number);
+        }
+
+        public override UnionValue Box(T value) {
+            return new UnionValue(TYPE_ENUM) { val = value.GetHashCode() };
         }
     }
 
 #if UNITY_2021_3_OR_NEWER
+    public class Vector2Key : DataKey<Vector2>
+    {
+        public Vector2Key(string name) : base(name) {
+        }
+
+        public override Vector2 Unbox(in UnionValue boxedValue) {
+            return new Vector2()
+            {
+                x = (float)boxedValue.dv1,
+                y = (float)boxedValue.dv2,
+            };
+        }
+
+        public override UnionValue Box(Vector2 value) {
+            return new UnionValue(TYPE_VECTOR2)
+            {
+                dv1 = value.x,
+                dv2 = value.y,
+            };
+        }
+    }
+
     public class Vector3Key : DataKey<Vector3>
     {
         public Vector3Key(string name) : base(name) {
@@ -427,28 +480,6 @@ public static class DataKeys
                 dv2 = value.y,
                 dv3 = value.z,
                 fVal = value.w
-            };
-        }
-    }
-
-    public class Vector2Key : DataKey<Vector2>
-    {
-        public Vector2Key(string name) : base(name) {
-        }
-
-        public override Vector2 Unbox(in UnionValue boxedValue) {
-            return new Vector2()
-            {
-                x = (float)boxedValue.dv1,
-                y = (float)boxedValue.dv2,
-            };
-        }
-
-        public override UnionValue Box(Vector2 value) {
-            return new UnionValue(TYPE_VECTOR2)
-            {
-                dv1 = value.x,
-                dv2 = value.y,
             };
         }
     }
@@ -568,20 +599,6 @@ public static class DataKeys
                 dv3 = value.width,
                 fVal = value.height
             };
-        }
-    }
-
-    public class KeyCodeKey : DataKey<KeyCode>
-    {
-        public KeyCodeKey(string name) : base(name) {
-        }
-
-        public override KeyCode Unbox(in UnionValue boxedValue) {
-            return (KeyCode)boxedValue.val;
-        }
-
-        public override UnionValue Box(KeyCode value) {
-            return new UnionValue(TYPE_KEY_CODE) { val = (int)value };
         }
     }
 #endif

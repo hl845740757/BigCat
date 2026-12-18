@@ -215,51 +215,5 @@ public class EnumSet64<T> where T : struct, Enum
     public override string ToString() {
         return _bits.ToString("X");
     }
-
-    #region 序列化
-
-    internal static EnumSet64<T> NewInstance(IDsonObjectReader reader) {
-        DsonType firstDsonType = reader.ReadDsonType();
-        if (firstDsonType == DsonType.EndOfObject) {
-            return new EnumSet64<T>();
-        }
-        // 单值字符串数组 [A, B, C]
-        if (firstDsonType == DsonType.String) {
-            DsonCodecImpl<T> enumCodec = reader.GetInlinableCodec<T>() ?? throw new AssertionError();
-            EnumSet64<T> result = new EnumSet64<T>();
-            result.Set(enumCodec.DecodeKey(reader.ReadString()));
-            while ((reader.ReadDsonType()) != DsonType.EndOfObject) {
-                result.Set(enumCodec.DecodeKey(reader.ReadString()));
-            }
-            return result;
-        }
-        // 双int值数组 [A, B]
-        long lowBits = reader.ReadInt();
-        long highBits = reader.ReadInt();
-        return new EnumSet64<T>()
-        {
-            Bits = highBits << 32 | lowBits
-        };
-    }
-
-    internal void WriteObject(IDsonObjectWriter writer, SerializeFeatures features) {
-        if ((features & SerializeFeatures.EnumAsString) != 0) {
-            // 序列化为字符串数组，暂时暴力迭代 - 主要用于导出编辑器兼容数据
-            DsonCodecImpl<T> keyCodec = writer.GetInlinableCodec<T>()!;
-            for (int index = 0, end = 64; index < end; index++) {
-                if (Get(index)) {
-                    keyCodec.WriteObject(writer, keyCodec.ToObject(index), typeof(T), SerializeFeatures.EnumAsString);
-                }
-            }
-            return;
-        }
-        const SerializeFeatures fixedHex = SerializeFeatures.NumberFixed | SerializeFeatures.NumberHex;
-        int low = (int)_bits;
-        int high = (int)(_bits >> 32);
-        writer.WriteInt(low, fixedHex);
-        writer.WriteInt(high, fixedHex);
-    }
-
-    #endregion
 }
 }

@@ -50,7 +50,7 @@ public readonly struct ListenerContainer
         listeners.Remove(listener);
     }
 
-    public void Broadcast(object? eventData = null) {
+    public void Broadcast(object? eventArgs = null) {
         SmallDynamicArray<IDataModelListener> array = listeners;
         if (array.Length == 0) {
             return;
@@ -61,7 +61,7 @@ public readonly struct ListenerContainer
                 IDataModelListener listener = array[idx];
                 if (listener == null) continue;
                 try {
-                    listener.OnDataChanged(eventData);
+                    listener.OnDataChanged(eventArgs);
                 }
                 catch (Exception ex) {
                     logger.Info(ex, listener.GetType().Name);

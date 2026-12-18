@@ -143,14 +143,24 @@ public readonly struct CoroutineUserContext<T, R> : IDisposable
 
     #region context
 
-    public long CoroutineId => _coroutineId;
-    public object UserData => _userData;
     /// <summary>
     /// 协程关联的事件循环
-    ///
     /// 注：可通过<code>await EventLoop</code>切换到事件循环线程。
     /// </summary>
     public IEventLoop EventLoop => _coroutineMgr.EventLoop;
+    /// <summary>
+    /// 协程ID
+    /// </summary>
+    public long CoroutineId => _coroutineId;
+    /// <summary>
+    /// 协程关联的取消令牌
+    /// </summary>
+    public CancellationToken CancelToken => _cancelToken;
+    /// <summary>
+    /// 用户自定义数据
+    /// 注：可以将取消令牌存储在这里，以方便发起取消。
+    /// </summary>
+    public object UserData => _userData;
 
     /// <summary>
     /// 取消协程的执行

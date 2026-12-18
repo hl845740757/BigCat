@@ -203,7 +203,7 @@ public abstract class ResourceTask : Decorator<Blackboard>
         if (action == null) throw new ArgumentNullException(nameof(action));
         _callbacks ??= _listPool.Acquire();
         _callbacks.Add(new CallbackInfo(action, handle));
-        if (IsCompleted && _callbacks.Count == 1) {
+        if (IsCompleted && _callbacks.Count == 1) { // 此前无监听者，即任务完成的情况添加监听器
             Scheduler.DelayNotifyListener(this);
         }
     }

@@ -58,8 +58,6 @@ public class DataGraphHelper
         //
         codecDic[DSKeywords.ENUM] = _enumCodec;
         codecDic["MinMaxAABB"] = new VarAABBCodec();
-        codecDic["EnumSet"] = new VarEnumSetCodec();
-        codecDic["EnumSet64"] = new VarEnumSet64Codec();
     }
 
     private string GetTypeSymbol(DSNamedType type) {
@@ -125,7 +123,7 @@ public class DataGraphHelper
             // 需要进行类型兼容测试
             else if (applySerializedType && variable.cfg.ContainsTypeSymbol(typeSymbol)) {
                 DSNamedType newType = ResolveTypeSymbol(typeSymbol);
-                _graph.ChangeVariableType(variable, newType);
+                _graph.ChangeVariableType(variable, newType, false);
             }
         }
         // Null
@@ -688,7 +686,6 @@ public class DataGraphHelper
         return (typeFeatures & SerializeFeatures.EnumAsString) != 0;
     }
 
-    // 默认写入零值(0、false、null)，只有启用特性的情况下跳过
     private bool IsWriteNullValue(Variable variable) {
         SerializeFeatures features = variable.cfg.encodeFeatures;
         if ((features & SerializeFeatures.SkipNullValue) != 0) return false;
@@ -700,9 +697,10 @@ public class DataGraphHelper
             if ((features & SerializeFeatures.SkipNullValue) != 0) return false;
             if ((features & SerializeFeatures.WriteNullValue) != 0) return true;
         }
-        return true;
+        return false;
     }
 
+    // 默认写入零值(0、false)，只有启用特性的情况下跳过
     private bool IsWriteZeroValue(Variable variable) {
         SerializeFeatures features = variable.cfg.encodeFeatures;
         if ((features & SerializeFeatures.SkipZeroValue) != 0) return false;

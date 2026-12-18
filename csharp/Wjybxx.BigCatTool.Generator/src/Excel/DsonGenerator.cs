@@ -289,7 +289,7 @@ public class DsonGenerator : ISheetProcessor
         }
         DsonObject<string> options = GetOptions(fieldHeader);
         if (GetBool(options, KEY_IS_ASSET_PATH)) {
-            rawValue = ToolUtil.NormalizeAssetPath(rawValue);
+            rawValue = MiscUtil.NormalizeAssetPath(rawValue);
         } else {
             if (GetBool(options, KEY_TRIM)) {
                 rawValue = rawValue.Trim();

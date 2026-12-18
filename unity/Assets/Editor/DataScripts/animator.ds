@@ -5,16 +5,16 @@ import public "btree.ds";
 // 文件选项
 inst @file {
   macro_types: [region, endregion],
-  csharp_namespace: "Wjybxx.BigCat.Dnf.Trigger"
+  csharp_namespace: "Wjybxx.BigCat.Dnf"
 }
 
-// ---------------------------------------------------------
 // 工具库的黑板类型，避免导出给其它ds文件
 // @Options{nonGenerate: true}
 // @Namespace{cs: "Wjybxx.BigCat.Util"}
 class Blackboard {
 }
 
+// ---------------------------------- Animation
 // 动画环绕模式
 // @Namespace{cs: "Wjybxx.BigCat.Animator"}
 enum EWrapMode {
@@ -39,8 +39,7 @@ enum AnimationOptions {
 // 动画播放请求
 // @Namespace{cs: "Wjybxx.BigCat.Animator"}
 struct AnimationRequest {
-  //@Editor{displayType: AssetPath}
-  string clipPath = 1; // 播放的动画
+  string clipPath = 1; // 播放的动画 @Editor{displayType: AssetPath}
   EWrapMode wrapMode = 2; // 动画播放模式
   int32 startFrame = 3; // 开始帧
   int32 endFrame = 4; // 结束帧
@@ -48,8 +47,46 @@ struct AnimationRequest {
   AnimationOptions options = 6; // 播放选项
 }
 
+// ---------------------------------- Audio
+// 音乐层级
+// @Namespace{cs: "Wjybxx.BigCat.Dnf.Audio"}
+enum AudioLayer {
+  Scene = 0; // 场景音乐
+  Area = 1; // 区域音乐
+  UI = 2; // UI音乐
+}
+// 音效请求
+// @Namespace{cs: "Wjybxx.BigCat.Dnf.Audio"}
+struct SoundRequest {
+  ObjectPath audioPath = 1; // 音效地址 @Editor{ pathType: AudioOfGroup }
+  ArrayMap<string, int32> sounds = 2; // 随机音效 @Editor{initNull: true}
+  float volume = 3; // 音量
+}
+// 环境音请求
+// @Namespace{cs: "Wjybxx.BigCat.Dnf.Audio"}
+class AmbientRequest {
+  ObjectPath audioPath = 1; // 音频地址 @Editor{ pathType: AudioOfGroup }
+  AudioLayer layer = 2; // 音频层级
+  float delay = 3; // 首次播放延迟 - 基本都为0
+  float loopDelay = 4; // 循环播放延迟
+}
+// 背景音乐请求
+// @Namespace{cs: "Wjybxx.BigCat.Dnf.Audio"}
+class MusicRequest {
+  string audioPath = 1; // 音频地址 @Editor{ displayType: AssetPath }
+  float fadeInTime = 2; // 淡入时间
+  float fadeOutTime = 3; // 淡出时间
+  AudioLayer layer = 5; // 音乐层级
+  bool loop = 6; // 是否循环
+  bool replay = 7; // 是否强制重播
+}
+
+// ---------------------------------- Export
 // 导入SearchWindow
 // @SearchTreeGroupEntry {}
 class SearchTreeGroupEntry {
   AnimationRequest = 1; // @Editor {nodeFeatures: "Inlinable | EnablePort | ImplicitType"}
+  SoundRequest = 2;
+  AmbientRequest = 3;
+  MusicRequest = 4;
 }

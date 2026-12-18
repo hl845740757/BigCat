@@ -700,7 +700,7 @@ public class CoroutineTest
                     _coroutineMgr.Stop();
                     Assert.IsInstanceOf<ThreadInterruptedException>(caught,
                         "Stop应中断挂起中的协程，而非任其永久挂起");
-                    Assert.IsTrue(_coroutineMgr.IsShutdown);
+                    Assert.IsTrue(_coroutineMgr.IsStopped, "Stop后管理器应处于停止状态");
                     ctx.Dispose();
                     break;
                 }

@@ -92,7 +92,7 @@ public class CodeGenerator
                         throw new Exception($"file: {fileName}, type: {namedType.FullName}", ex);
                     }
                 }
-                GeneratorUtil.WriteToFile(_cfg.outPath, CsharpFile.NewBuilder(ToolUtil.ToUpperCamel(fileSimpleName))
+                GeneratorUtil.WriteToFile(_cfg.outPath, CsharpFile.NewBuilder(MiscUtil.ToUpperCamel(fileSimpleName))
                     .AddSpec(nsBuilder.Build())
                     .Build());
             } else {

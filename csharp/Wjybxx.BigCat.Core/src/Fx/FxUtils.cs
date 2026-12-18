@@ -95,6 +95,10 @@ public static class FxUtils
     /// 导出服务到注册表
     /// </summary>
     public static void ExportService(WorkerBuilder builder) {
+        // 没有服务时不要求绑定Rpc注册表（纯客户端）
+        if (builder.ServiceClasses.Count == 0) {
+            return;
+        }
         IInjector injector = builder.Injector;
         IRpcMethodRegistry registry = injector.GetInstance<IRpcMethodRegistry>();
         foreach (Type clazz in builder.ServiceClasses) {
@@ -112,11 +116,11 @@ public static class FxUtils
         // Exporter默认在同命名空间下
         Type exporter = serviceInterface.Assembly.GetType(serviceInterface.FullName + "Proxy", false);
         if (exporter == null) {
-            throw new ArgumentException("Proxy is absent, service: " + serviceInterface.FullName);
+            throw new ArgumentException("Exporter is absent, service: " + serviceInterface.FullName);
         }
         MethodInfo? methodInfo = exporter.GetMethod("Export", BindingFlags.Public | BindingFlags.Static);
         if (methodInfo == null) {
-            throw new ArgumentException($"Export method is absent, proxy: {exporter.FullName}, service: {serviceInterface.FullName}");
+            throw new ArgumentException($"Export method is absent, type: {exporter.FullName}, service: {serviceInterface.FullName}");
         }
         try {
             methodInfo.Invoke(null, new[] { registry, serviceImpl });
@@ -202,17 +206,17 @@ public static class FxUtils
     /// <summary>
     /// 收集服务上的所有候选方法。
     ///
-    /// 注：接口类型的<see cref="Type.GetMethods()"/>不返回父接口的方法（与class语义不同），因此需要显式合并父接口；
-    /// 重复的方法由<see cref="IRpcMethodRegistry.Register"/>按值去重。
+    /// 注：
+    /// 1.接口类型的<see cref="Type.GetMethods()"/>不返回父接口的方法（与class语义不同），因此需要显式合并父接口；
+    /// 2.class服务也需要合并接口方法：接口成员上声明的<see cref="RpcMethodAttribute"/>不会被子类实现继承，
+    ///   不合并则接口声明的RPC方法（如<see cref="IExtensibleService.Execute"/>）将缺少methodInfo；
     /// </summary>
     private static List<MethodInfo> CollectRpcMethods(Type serviceType) {
-        List<MethodInfo> result = new List<MethodInfo>(serviceType.GetMethods());
-        if (serviceType.IsInterface) {
-            foreach (Type parent in serviceType.GetInterfaces()) {
-                result.AddRange(parent.GetMethods());
-            }
+        HashSet<MethodInfo> result = new HashSet<MethodInfo>(serviceType.GetMethods());
+        foreach (Type parent in serviceType.GetInterfaces()) {
+            result.AddAll(parent.GetMethods());
         }
-        return result;
+        return result.ToList();
     }
 
     private static string FormatMethod(Type serviceInterface, MethodInfo method) {

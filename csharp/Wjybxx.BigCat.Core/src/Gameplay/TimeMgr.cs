@@ -20,7 +20,7 @@ namespace Wjybxx.BigCat.Gameplay
 {
 /// <summary>
 /// 全局时间管理器
-/// 注：使用全局时间管理器时，需要再全局的主循环处更新时间。
+/// 注：使用全局时间管理器时，需要在全局的主循环处更新时间。
 /// </summary>
 public sealed class TimeMgr : GTime
 {

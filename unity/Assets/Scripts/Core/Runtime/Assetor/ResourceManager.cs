@@ -626,11 +626,11 @@ public class ResourceManager
         return true;
     }
 
-    internal static bool IsFailedOrCancelled(List<ResourceTask> tasks) {
+    internal static bool AnyFailed(List<ResourceTask> tasks) {
         foreach (ResourceTask resourceTask in tasks) {
-            if (!resourceTask.IsFailedOrCancelled) return false;
+            if (resourceTask.IsFailedOrCancelled) return true;
         }
-        return true;
+        return false;
     }
 
     #endregion

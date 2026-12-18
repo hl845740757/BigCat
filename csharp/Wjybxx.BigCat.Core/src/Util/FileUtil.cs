@@ -161,8 +161,8 @@ public static class FileUtil
     /// 移动文件
     /// </summary>
     public static void MoveFile(string filePath, string destPath, bool overwrite = true) {
-        if (overwrite && File.Exists(filePath)) {
-            File.Delete(filePath); // 旧API不支持传overwrite参数
+        if (overwrite && File.Exists(destPath)) {
+            File.Delete(destPath); // 旧API不支持传overwrite参数
         }
         FileInfo fileInfo = new FileInfo(filePath);
         fileInfo.MoveTo(destPath);

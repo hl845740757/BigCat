@@ -2,6 +2,8 @@
     "name": "Wjybxx.BigCat.Launcher",
     "rootNamespace": "Wjybxx.BigCat.Launcher",
     "references": [
+        "Cinemachine",
+        "Unity.TextMeshPro",
         "Wjybxx.Disruptor",
         "Wjybxx.Commons.Core",
         "Wjybxx.Commons.Inject",
@@ -12,8 +14,8 @@
         "Wjybxx.BTree.Codec",
         "Wjybxx.BigCat.Core",
         "Wjybxx.BigCat.UI",
-        "Unity.TextMeshPro",
-        "Wjybxx.BigCat.UnityCore"
+        "Wjybxx.BigCat.UnityCore",
+        "Wjybxx.BigCatEditor.Core"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -46,7 +46,6 @@ public class VarListField : BindableElement, IVarField
     private DataEditor _editor;
     private Variable _variable;
     private int _movingIndex = -1;
-    private ListFieldMode _mode;
 
     public VarListField() {
         _listView = new ListView
@@ -69,7 +68,8 @@ public class VarListField : BindableElement, IVarField
         // 直接监听ContextClickEvent将无法拦截事件，因此监听原始的鼠标事件
         this.RegisterCallback<MouseDownEvent>(ShowListContextMenu);
         // 设置label名字
-        _listView.GetFoldout().GetToggle().labelElement.name = DataEditorUtil.LABEL_ELEMENT_NAME;
+        Toggle toggle = _listView.GetFoldout().GetToggle();
+        toggle.labelElement.name = DataEditorUtil.LABEL_ELEMENT_NAME;
     }
 
     public string label {
@@ -104,7 +104,6 @@ public class VarListField : BindableElement, IVarField
         this._editor = editor;
         this._variable = variable;
         _listView.itemsSource = variable.values;
-        _mode = variable.cfg.isSheet ? ListFieldMode.Sheet : ListFieldMode.Normal;
         DataEditorUtil.SetHeight(_listView, variable.cfg);
         // 刷新UI
         Refresh();
@@ -210,9 +209,6 @@ public class VarListField : BindableElement, IVarField
             field.Bind(_editor, nestedVar);
         }
         element.userData = index; // 用于处理事件
-        if (element[0] is VarObjectField objectField) {
-            objectField.mode = _mode; // Sheet支持
-        }
         DataEditorUtil.SetFieldLabel(element[0], UnityEditorUtil.GetElementName(index));
     }
 
@@ -309,6 +305,7 @@ public class VarListField : BindableElement, IVarField
             return;
         }
         variable.MoveTo(movingIndex, index);
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 
@@ -328,6 +325,7 @@ public class VarListField : BindableElement, IVarField
         if (index > 0) {
             variable.MoveTo(index, 0);
         }
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 
@@ -338,6 +336,7 @@ public class VarListField : BindableElement, IVarField
         if (index > 0) {
             variable.MoveTo(index, index - 1);
         }
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 
@@ -348,6 +347,7 @@ public class VarListField : BindableElement, IVarField
         if (index + 1 < variable.Count) {
             variable.MoveTo(index, index + 1);
         }
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 
@@ -359,6 +359,7 @@ public class VarListField : BindableElement, IVarField
         Variable previous = variable[index];
         previous = _editor.dataGraph.Duplicate(previous);
         variable.Insert(index, previous);
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 
@@ -367,6 +368,7 @@ public class VarListField : BindableElement, IVarField
         Variable variable = _variable;
         int index = (int)obj;
         variable.RemoveAt(index);
+        variable.ApplyModifiedProperties();
         Refresh();
     }
 

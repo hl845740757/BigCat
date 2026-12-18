@@ -34,6 +34,7 @@ public interface RpcMethodInvoker
     /// 执行方法调用
     ///
     /// 注：不能传入<see cref="RpcRequest"/>对象，否则不能兼容自定义协议。
+    /// (其实可以构建非泛型的Context，下游再转换为泛型)
     /// </summary>
     void Invoke(IRpcClientImpl rpcClient, long sessionId, WorkerAddr srcAddr,
                 long requestId, int serviceId, int methodId, int invokeType,

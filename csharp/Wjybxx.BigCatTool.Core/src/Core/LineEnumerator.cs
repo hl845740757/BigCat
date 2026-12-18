@@ -66,6 +66,7 @@ public class LineEnumerator : IEnumerator<string>
             _current = _backing.Current;
             return true;
         }
+        _current = null;
         return false;
     }
 

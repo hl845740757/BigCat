@@ -36,7 +36,7 @@ class LeafTask<T> : Task<T> {
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
 class SubtreeRef<T> : Decorator<T> {
   // @PortField{side: right}
-  ObjectPath path = 1; // 可直接连线
+  ObjectPath path = 1; // 子树地址(可直接连线)
 }
 // 每帧检查任务的前置条件
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
@@ -46,10 +46,12 @@ class AlwaysCheckGuard<T> : Decorator<T> {
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
 class AlwaysFail<T> : Decorator<T> {
   int32 errorCode = 1; // 错误码
+  bool treatCancelAsFailure = 2; // 是否将取消视作失败
 }
 // 子任务完成后返回成功
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
 class AlwaysSuccess<T> : Decorator<T> {
+  bool treatCancelAsSuccess = 1; // 是否将取消视作成功
 }
 // 保持运行状态
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
@@ -64,8 +66,8 @@ class Inverter<T> : Decorator<T> {
 // @Namespace{cs: "Wjybxx.BTree.Decorator"}
 class Repeat<T> : Decorator<T> {
   // @PopField {value: 0, displayName: Always}
-  // @PopField {value: 1, displayName: OnlySuccess}
-  // @PopField {value: 2, displayName: OnlyFailed}
+  // @PopField {value: 1, displayName: SuccessOnly}
+  // @PopField {value: 2, displayName: FailedOnly}
   // @PopField {value: 3, displayName: Never}
   int32 countMode = 1;
   int32 required = 2;
@@ -105,7 +107,7 @@ class ChangeStateTask<T> : LeafTask<T> {
   // @PortField{side: right}
   Task<T> nextState = 1; // 下一个状态
   // @PortField{side: right}
-  Object stateProps = 2; // 状态附加数据
+  Object stateProps = 2; // 状态附加数据-也可以用多态字段配置代替连线
   
   string machineName = 3; // 目标状态机名，可空
   int32 delayMode = 4; // 延迟模式，建议保持0

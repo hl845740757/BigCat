@@ -43,7 +43,7 @@ public abstract class GComponent
 #nullable disable
     [NonSerialized] private GameUnit _gameUnit;
     [NonSerialized] private ComponentId _cid;
-    private bool _enabled = true; // 启用状态，需要持久化
+    private bool _enabled = true; // 启用状态
 #nullable restore
 
     protected GComponent() {

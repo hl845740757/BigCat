@@ -47,7 +47,7 @@ public class Blackboard
     public void CheckTimeout() {
         if (deadline > 0 && stopwatch != null
                          && stopwatch.ElapsedMilliseconds >= deadline) {
-            throw new TimeoutException("Timeout waiting for complete");
+            throw new TimeoutException();
         }
     }
 }

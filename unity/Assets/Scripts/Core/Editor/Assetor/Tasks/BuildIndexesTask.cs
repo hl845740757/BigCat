@@ -55,7 +55,7 @@ public class BuildIndexesTask : LeafTask<Blackboard>
 
     protected override void Execute() {
         BuildPackageInfo packageInfo = blackboard.Get(BuildKeys.packageInfo);
-        Dictionary<string, Item> index2AssetDic = new(packageInfo.assetDic.Count);
+        Dictionary<string, Item> index2AssetDic = new(packageInfo.assetDic.Count, StringComparer.OrdinalIgnoreCase);
         foreach (BuildBundleInfo bundleInfo in packageInfo.id2BundleDic.Values) {
             if (bundleInfo.collectorType != ECollectorType.MainAsset
                 && bundleInfo.collectorType != ECollectorType.RawFile) {
@@ -187,7 +187,7 @@ public class BuildIndexesTask : LeafTask<Blackboard>
             if (File.Exists(filePath)) {
                 File.Delete(filePath);
             }
-            ToolUtil.CreateFileDirectory(filePath);
+            MiscUtil.CreateFileDirectory(filePath);
             File.WriteAllText(filePath, details);
         }
     }

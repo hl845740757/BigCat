@@ -85,11 +85,20 @@ public static class DSAnnotations
     /// - decodeFeatures 反序列化特征值
     ///
     /// 注：
-    /// 1.DS脚本中的类型默认都是可序列化的。
+    /// 1.DS脚本中的类型默认都是可序列化的；非生成类型的alias无意义。
     /// 2.用于服务和方法时，由用户自行约定。
     /// 3.特征值支持字符串和数组两种模式，字符串格式使用竖线分割；忽略大小写。
     /// </summary>
     public const string OPTIONS = "Options";
+    /// <summary>
+    /// 字段的默认值
+    ///
+    /// <code>// @DefaultValue{ type: 1 }</code>
+    /// 1.主要用于字段配置默认初始化值
+    /// 2.如果是List/Map类型，则表示元素/Pair的初始化值
+    /// 3.可通过'__target'重定向到文件内的其它实例
+    /// </summary>
+    public const string DEFAULT_VALUE = "DefaultValue";
 
     /// <summary>
     /// 类型或字段的编辑器基础选项
@@ -108,6 +117,7 @@ public static class DSAnnotations
     /// - isInteger 是否是整数类型AABB
     /// - isFolder 是否是文件夹路径
     /// - isSheet List/Map字段是否是表单
+    /// - hide 是否编辑器中隐藏
     ///
     /// - minWidth 最小宽度
     /// - maxWidth 最大宽度
@@ -252,6 +262,7 @@ public static class DSAnnotations
     public const string KEY_IS_INTEGER = "isInteger";
     public const string KEY_IS_FOLDER = "isFolder";
     public const string KEY_IS_SHEET = "isSheet";
+    public const string KEY_HIDE = "hide";
 
     public const string KEY_CTRL = "ctrl";
     public const string KEY_VALUE = "value";

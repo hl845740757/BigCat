@@ -16,16 +16,8 @@
 
 #endregion
 
-using System;
-using System.IO;
-using Wjybxx.BigCat.Assetor;
 using Wjybxx.BTree;
-using Wjybxx.Commons;
-using Wjybxx.Commons.Pool;
-using Wjybxx.Dson;
 using Wjybxx.Dson.Codec.Attributes;
-using Wjybxx.Dson.IO;
-using Wjybxx.Dson.Text;
 using Blackboard = Wjybxx.BigCat.Util.Blackboard;
 
 namespace Wjybxx.BigCat.Editor.Assetor.Tasks
@@ -51,29 +43,8 @@ public class EditorBuildTask : LeafTask<Blackboard>
     protected override void Execute() {
         BuildPackageInfo packageInfo = blackboard.Get(BuildKeys.packageInfo);
         string binFilePath = UnityEditorUtil.ConvertToFilePath(this.binFilePath);
-        if (File.Exists(binFilePath)) {
-            File.Delete(binFilePath);
-        }
         string textFilePath = UnityEditorUtil.ConvertToFilePath(this.textFilePath);
-        if (File.Exists(textFilePath)) {
-            File.Delete(textFilePath);
-        }
-        AssetPackageInfo manifest = packageInfo.Build();
-        if (!string.IsNullOrEmpty(binFilePath)) {
-            using DsonOutputs.ArrayOutput output = DsonOutputs.NewInstance(IArrayPool<byte>.Shared, 64 * 1024, 1024 * 1024);
-            using DsonBinaryWriter<int> writer = new DsonBinaryWriter<int>(DsonWriterSettings.Default, output, false);
-            manifest.Serialize(writer);
-            //
-            byte[] data = ArrayUtil.CopyOf(output.Buffer, 0, output.Position);
-            File.WriteAllBytes(binFilePath, data);
-        }
-        if (!string.IsNullOrEmpty(textFilePath)) {
-            DsonWriterSettings writerSettings = new DsonTextWriterSettings.Builder() { SoftLineLength = 150 }.Build();
-
-            using StreamWriter streamWriter = new StreamWriter(File.Create(textFilePath), UnityEditorUtil.UTF8);
-            using DsonTextWriter textWriter = new DsonTextWriter(writerSettings as DsonTextWriterSettings, streamWriter);
-            manifest.Serialize(textWriter);
-        }
+        BuildUtil.WriteManifest(packageInfo, binFilePath, textFilePath);
         SetSuccess();
     }
 

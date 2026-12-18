@@ -47,7 +47,7 @@ public class StartManagerTask : ResourceTask
             if (!ResourceManager.IsCompleted(packageTasks)) {
                 return;
             }
-            if (!ResourceManager.IsFailedOrCancelled(packageTasks)) {
+            if (ResourceManager.AnyFailed(packageTasks)) {
                 SetFailed(TaskStatus.ERROR);
                 return;
             }
@@ -58,7 +58,7 @@ public class StartManagerTask : ResourceTask
             if (!ResourceManager.IsCompleted(bundleTasks)) {
                 return;
             }
-            if (!ResourceManager.IsFailedOrCancelled(bundleTasks)) {
+            if (ResourceManager.AnyFailed(bundleTasks)) {
                 SetFailed(TaskStatus.ERROR);
                 return;
             }
@@ -76,7 +76,7 @@ public class StartManagerTask : ResourceTask
     private void StartBundleManagers() {
         bundleTasks = new List<ResourceTask>(bundleManagers.Count);
         foreach (IBundleManager bundleManager in bundleManagers) {
-            packageTasks.Add(bundleManager.Start());
+            bundleTasks.Add(bundleManager.Start());
         }
     }
 }

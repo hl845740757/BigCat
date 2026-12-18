@@ -25,7 +25,6 @@ namespace Wjybxx.BigCat.Fx
 {
 /// <summary>
 /// Rpc方法注册表
-/// (每个Worker一个)
 /// </summary>
 public interface IRpcMethodRegistry
 {

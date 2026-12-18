@@ -139,6 +139,7 @@ public class SpriteGroup : ScriptableObject, IBinaryAssetReceiver
     public void Unpack(BinaryAsset binAsset) {
         // TODO
     }
+
 #if UNITY_EDITOR
     /// <summary>
     /// 刷新绑定数据

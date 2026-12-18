@@ -17,27 +17,16 @@
 #endregion
 
 using System;
-using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using Wjybxx.Commons;
-using Wjybxx.Dson;
-using Wjybxx.Dson.Codec;
+
 
 namespace Wjybxx.BigCat.Util
 {
 /// <summary>
-/// 虚拟的Enum，特殊场景下配合EnumSet使用
-/// </summary>
-public enum MockEnum : int
-{
-}
-
-/// <summary>
 /// 枚举比特集
 ///
-/// 注：
-/// 1.虽然内存中为long数组，但序列化为int数组格式；其目的是与编辑器导出数据对齐 —— 编辑器仅支持32位枚举。
-/// 2.枚举类型需要为int32类型，其hashcode即为其number
+/// 注：如果枚举数较大，使用该结构可能造成内存浪费
 /// </summary>
 /// <typeparam name="T"></typeparam>
 public sealed class EnumSet<T> where T : struct, Enum
@@ -268,97 +257,6 @@ public sealed class EnumSet<T> where T : struct, Enum
     public EnumSet<T> Copy() {
         return new EnumSet<T>(this);
     }
-
-    #region 序列化
-
-    internal static EnumSet<T> NewInstance(IDsonObjectReader reader) {
-        DsonType firstDsonType = reader.ReadDsonType();
-        if (firstDsonType == DsonType.EndOfObject) {
-            return new EnumSet<T>();
-        }
-        // 单值字符串数组 [A, B, C]
-        if (firstDsonType == DsonType.String) {
-            DsonCodecImpl<T> enumCodec = reader.GetInlinableCodec<T>()!;
-            EnumSet<T> result = new EnumSet<T>();
-            //
-            result.Set(enumCodec.DecodeKey(reader.ReadString()));
-            while ((reader.ReadDsonType()) != DsonType.EndOfObject) {
-                result.Set(enumCodec.DecodeKey(reader.ReadString()));
-            }
-            return result;
-        }
-        // flags数组格式
-        List<int> tempList = new List<int>(8);
-        tempList.Add(reader.ReadInt());
-        while ((reader.ReadDsonType()) != DsonType.EndOfObject) {
-            tempList.Add(reader.ReadInt());
-        }
-        int wordCount = tempList.Count;
-        EnumSet<T> enumSet = new EnumSet<T>(wordCount * 32);
-        for (int idx = 0; idx < wordCount; idx += 2) {
-            long low = tempList[idx];
-            long high = idx + 1 < wordCount ? tempList[idx + 1] : 0;
-            enumSet._values[idx / 2] = (high << 32) | low;
-        }
-        return enumSet;
-    }
-
-    internal void WriteObject(IDsonObjectWriter writer, SerializeFeatures features) {
-        int usingWordCount = UsingWordCount;
-        if ((features & SerializeFeatures.EnumAsString) != 0) {
-            // 序列化为字符串数组，暂时暴力迭代 - 主要用于导出编辑器兼容数据
-            DsonCodecImpl<T> keyCodec = writer.GetInlinableCodec<T>()!;
-            for (int index = 0, end = usingWordCount * 64; index < end; index++) {
-                if (Get(index)) {
-                    keyCodec.WriteObject(writer, keyCodec.ToObject(index), typeof(T), SerializeFeatures.EnumAsString);
-                }
-            }
-            return;
-        }
-        const SerializeFeatures fixedHex = SerializeFeatures.NumberFixed | SerializeFeatures.NumberHex;
-        for (int index = 0; index < usingWordCount; index++) {
-            long element = _values[index];
-            int low = (int)element;
-            int high = (int)(element >> 32);
-            writer.WriteInt(low, fixedHex);
-            writer.WriteInt(high, fixedHex);
-        }
-    }
-
-    public static EnumSet<T> NewInstance(int[] wordArray) {
-        int wordCount = wordArray.Length;
-        EnumSet<T> enumSet = new EnumSet<T>(wordCount * 32);
-        for (int idx = 0; idx < wordCount; idx += 2) {
-            long low = wordArray[idx];
-            long high = idx + 1 < wordCount ? wordArray[idx + 1] : 0;
-            enumSet._values[idx / 2] = (high << 32) | low;
-        }
-        return enumSet;
-    }
-
-    public int[] ToIntArray() {
-        int usingWordCount = UsingWordCount;
-        int[] result = new int[usingWordCount * 2];
-        for (int index = 0; index < usingWordCount; index++) {
-            long element = _values[index];
-            int low = (int)element;
-            int high = (int)(element >> 32);
-            result[index * 2] = low;
-            result[index * 2 + 1] = high;
-        }
-        return result;
-    }
-
-    private int UsingWordCount {
-        get {
-            for (int index = _values.Length - 1; index >= 0; index--) {
-                if (_values[index] != 0) return index + 1;
-            }
-            return 0;
-        }
-    }
-
-    #endregion
 
     #region internal
 

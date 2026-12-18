@@ -109,7 +109,7 @@ public sealed class GIndexHelper : IIndexedElementHelper<GameUnit>
             }
             // 在主列表发生移动时需要通知SceneAgent
             element.indexes.v0 = index;
-            element.Agent?.OnIndexChanged(element, prevIndex);
+            element.Agent?.OnIndexChanged(element, prevIndex, index);
         } else {
             element.indexes[queueId] = index;
         }

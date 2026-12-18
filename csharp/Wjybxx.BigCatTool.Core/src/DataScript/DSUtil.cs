@@ -342,6 +342,9 @@ public static class DSUtil
         if (string.IsNullOrEmpty(element.Name)) { // 匿名字段
             return true;
         }
+        if (element.GetAnnotation(DSAnnotations.NON_SERIALIZED) != null) {
+            return true;
+        }
         DsonObject<string> options = GetOptions(element);
         return Annotation.GetBool(options, DSAnnotations.KEY_NON_SERIALIZED);
     }

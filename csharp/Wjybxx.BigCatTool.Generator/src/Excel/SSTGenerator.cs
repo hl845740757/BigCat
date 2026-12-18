@@ -379,7 +379,8 @@ public class SstGenerator : ISheetProcessor
     }
 
     private void SaveLocation() {
-        FileStream fileStream = File.OpenWrite(_workDir + "/" + FILE_LOCATION_DB);
+        // 注意：FileMode.Create会截断旧文件；File.OpenWrite(OpenOrCreate)不截断，内容变短时残留尾部垃圾
+        FileStream fileStream = new FileStream(_workDir + "/" + FILE_LOCATION_DB, FileMode.Create, FileAccess.Write, FileShare.None);
         using (var writer = new BinaryWriter(fileStream, Encoding.UTF8)) {
             foreach (var pair in locationMap) {
                 Location location = pair.Key;
@@ -409,7 +410,7 @@ public class SstGenerator : ISheetProcessor
     }
 
     private void SaveIndex() {
-        FileStream fileStream = File.OpenWrite(_workDir + "/" + FILE_LSST_INDEX);
+        FileStream fileStream = new FileStream(_workDir + "/" + FILE_LSST_INDEX, FileMode.Create, FileAccess.Write, FileShare.None);
         byte[] buffer = new byte[8];
         using (fileStream) {
             foreach (var pair in indexMap) {
@@ -446,7 +447,7 @@ public class SstGenerator : ISheetProcessor
     private void SaveSst() {
         byte[] buffer = new byte[BUFFER_LENGTH];
         string filePath = _workDir + "/" + FILE_SST_DB;
-        using (FileStream fileStream = File.OpenWrite(filePath)) {
+        using (FileStream fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write, FileShare.None)) {
             foreach (Item item in itemMap.Values) {
                 // [ssti, preload, len, data]
                 ByteBufferUtil.SetInt32LE(buffer, 0, item.ssti);

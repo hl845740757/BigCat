@@ -594,7 +594,8 @@ public sealed class Scene
     }
 
     public override int GetHashCode() {
-        return (_configId.GetHashCode() * 397) ^ _instId.GetHashCode();
+        // ReSharper disable NonReadonlyMemberInGetHashCode
+        return _instId.GetHashCode();
     }
 
     public override string ToString() {

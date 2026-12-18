@@ -64,7 +64,7 @@ public final class S2SSession {
     /** 请求id分配器 */
     private long sequencer = 0;
     /** 发出的请求信息 */
-    final Long2ObjectMap<RpcRequestStub> stubMap = new Long2ObjectOpenHashMap<>();
+    final Long2ObjectMap<RpcTimeoutContext> timeoutMap = new Long2ObjectOpenHashMap<>();
 
     public S2SSession(long sessionId, int nodeId) {
         this.sessionId = sessionId;

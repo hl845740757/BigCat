@@ -644,7 +644,7 @@ public sealed class Variable : IDisposable
         if (left == null || right == null) return false;
         //
         if (!ReferenceEquals(left.type, right.type)) return false;
-        if (left.isNull != right.isNull) return true;
+        if (left.isNull != right.isNull) return false;
         if (left.longValue != right.longValue) return false;
         if (!left.doubleValue.Equals(right.doubleValue)) return false;
         if (left.stringValue != right.stringValue) return false;

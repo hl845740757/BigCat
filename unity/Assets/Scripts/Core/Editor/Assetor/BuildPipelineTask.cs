@@ -47,7 +47,7 @@ public class BuildPipelineTask : Sequence<Blackboard>
     /// <summary>
     /// 压缩方式
     /// </summary>
-    public ECompression compression;
+    public ECompression compression = ECompression.LZ4;
     /// <summary>
     /// 是否启用资产依赖数据库
     /// </summary>

@@ -23,11 +23,6 @@ using Wjybxx.BigCat.Util;
 using Wjybxx.Commons;
 using Wjybxx.Commons.Collections; // Unity依赖
 using Wjybxx.Commons.Fx;
-using Wjybxx.Commons.Logger;
-
-#if UNITY_2021_3_OR_NEWER
-using ILogger = Wjybxx.Commons.Logger.ILogger;
-#endif
 
 namespace Wjybxx.BigCat.Gameplay
 {
@@ -57,7 +52,6 @@ namespace Wjybxx.BigCat.Gameplay
 /// </summary>
 public sealed class GameUnit
 {
-    private static readonly ILogger logger = LoggerFactory.GetLogger<GameUnit>();
 #nullable disable
     /// <summary>
     /// 配置表id
@@ -108,10 +102,6 @@ public sealed class GameUnit
     /// 对象在各缓存列表的索引
     /// </summary>
     [NonSerialized] internal GIndexes indexes = GIndexes.Create();
-    /// <summary>
-    /// 在视野格子中的缓存索引(预设字段)
-    /// </summary>
-    [NonSerialized] public GIndexes aoiIndexes = GIndexes.Create();
 #nullable restore
 
     public GameUnit() {
@@ -190,8 +180,8 @@ public sealed class GameUnit
             component.Reset();
         }
         indexes.Clear();
-        aoiIndexes.Clear();
 
+        // 保持(组件)初始化完成状态
         if (_status > ComponentStatus.Initialized) {
             _status = ComponentStatus.Initialized;
         }
@@ -321,7 +311,8 @@ public sealed class GameUnit
     }
 
     public override int GetHashCode() {
-        return (_configId.GetHashCode() * 397) ^ _instId.GetHashCode();
+        // ReSharper disable NonReadonlyMemberInGetHashCode
+        return _instId.GetHashCode();
     }
 
     public override string ToString() {

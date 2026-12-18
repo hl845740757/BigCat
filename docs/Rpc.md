@@ -143,4 +143,4 @@ class RpcServerExample {
 
 ### proto文件定义
 
-proto文件规范见[proto文件规范](https://github.com/hl845740757/BigCat/blob/dev/doc/Protobuf.md)
+proto文件规范见[proto文件规范](https://github.com/hl845740757/BigCat/blob/dev/docs/Protobuf.md)

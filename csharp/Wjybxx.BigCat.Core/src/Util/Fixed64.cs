@@ -107,6 +107,14 @@ public readonly struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed64>
         return rawValue / (double)Scale;
     }
 
+    public int ToInt32() {
+        return (int)(rawValue / Scale);
+    }
+
+    public float ToFloat() {
+        return (float)(rawValue / (double)Scale);
+    }
+
     /// <summary>
     /// 返回较小值。
     /// </summary>
@@ -134,6 +142,18 @@ public readonly struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed64>
         }
         if (value.rawValue < min.rawValue) return min;
         if (value.rawValue > max.rawValue) return max;
+        return value;
+    }
+
+    /// <summary>
+    /// 将值限制在浮点数的 [0, 1] 区间
+    /// </summary>
+    /// <param name="value"></param>
+    /// <returns></returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
+    public static Fixed64 Clamp01(Fixed64 value) {
+        if (value.rawValue < 0) return Zero;
+        if (value.rawValue > Scale) return One;
         return value;
     }
 

@@ -85,6 +85,7 @@ public class S2SRpcClient : EventLoopModule, IRpcClient, IRpcClientImpl, IAgentE
     public void RemoveSession(long sessionId) {
         rpcSupport.RemoveSession(sessionId);
 
+        S2SSession? session = GetSession(sessionId);
         List<RpcTimeoutContext> list = new List<RpcTimeoutContext>();
         foreach (RpcTimeoutContext context in timeoutQueue) {
             if (context.sessionId == sessionId) {
@@ -93,6 +94,7 @@ public class S2SRpcClient : EventLoopModule, IRpcClient, IRpcClientImpl, IAgentE
         }
         foreach (RpcTimeoutContext context in list) {
             context.promise.TrySetException(context.rid, RpcClientException.SessionClosed(context.destAddr));
+            session?.timeoutContexts.Remove(context.requestId);
             timeoutQueue.Remove(context);
             timeoutPool.Release(context);
         }

@@ -14,6 +14,7 @@ class Blackboard  {
 }
 
 // 收集器类型
+// @Options{encodeFeatures: EnumAsString}
 enum ECollectorType {
   MainAsset = 0;
   DependBundle = 1;
@@ -21,6 +22,7 @@ enum ECollectorType {
   RawFile = 3;
 }
 // 分组方式
+// @Options{encodeFeatures: EnumAsString}
 enum EGroupBy {
   Directory = 0; 
   Collector = 1; 
@@ -37,6 +39,7 @@ enum EAssetIndexes {
 }
 
 // 构建平台
+// @Options{encodeFeatures: EnumAsString}
 enum EBuildTarget {
   NoTarget = -2;
   StandaloneOSX = 2;
@@ -53,6 +56,7 @@ enum EBuildTarget {
   PS5 = 44;
 }
 // 压缩方式
+// @Options{encodeFeatures: EnumAsString}
 enum ECompression {
   None = 0;
   LZMA = 1;
@@ -137,6 +141,9 @@ class BuildPipelineTask : Task<Blackboard> {
   // @PortField{side: bottom}
   List<Task<Blackboard>> postBuildTasks = 8; // 构建后任务
 }
+inst BuildPipelineTask {
+  compression: LZ4
+}
 
 // 包构建器入口
 class PackageBuilder {
@@ -174,6 +181,16 @@ class EditorBuildTask : Task<Blackboard> {
   //@Editor {displayType: AssetPath}
   string textFilePath = 2; 
 }
+// 构建AssetBundle任务
+class BuildAssetBundlesTask : Task<Blackboard> {
+  string outputPath = 1; // Bundle输出目录（相对工程根目录或绝对路径）
+  bool cleanOutput = 2; // 构建前是否清空输出目录
+  bool writeManifest = 3; // 是否在输出目录生成清单
+}
+inst BuildAssetBundlesTask {
+  cleanOutput: false,
+  writeManifest: true
+}
 // 图片分类器
 class SpriteClassifier {
 }
@@ -197,6 +214,7 @@ class SearchTreeGroupEntry : BTreeSearchTreeGroupEntry0<Blackboard> {
   EditorBuildTask = 6;
   BuildDependencyTask = 7;
   BuildIndexesTask = 8;
+  BuildAssetBundlesTask = 9;
 
   SpriteClassifier = 11;
   AudioClassifier = 12;

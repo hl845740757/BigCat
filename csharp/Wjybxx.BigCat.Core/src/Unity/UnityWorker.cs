@@ -49,7 +49,7 @@ public class UnityWorker : UnityEventLoop<WorkerEvent>, IWorker
 
     public UnityWorker(UnityWorkerBuilder builder)
         : base(Decorate(builder), false) {
-        int nodeId = builder.Parent.NodeAddr.nodeId;
+        int nodeId = builder.Parent?.NodeAddr.nodeId ?? 0;
         string workerId = builder.WorkerId ?? throw new NullReferenceException("workerId");
         this.workerAddr = new WorkerAddr(nodeId, workerId);
         this.injector = builder.Injector ?? throw new NullReferenceException("injector");
@@ -114,8 +114,13 @@ public class UnityWorker : UnityEventLoop<WorkerEvent>, IWorker
     }
 
     private void ExportServices() {
-        IRpcMethodRegistry registry = injector.GetInstance<IRpcMethodRegistry>();
-        SetServiceIdSet(registry.Export());
+        // 纯客户端可能不绑定Rpc注册表
+        IRpcMethodRegistry? registry = injector.GetInstance<IRpcMethodRegistry>(optional: true);
+        if (registry != null) {
+            SetServiceIdSet(registry.Export());
+        } else {
+            SetServiceIdSet(Array.Empty<int>());
+        }
     }
 
     #endregion

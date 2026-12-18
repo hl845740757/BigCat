@@ -1,68 +1,68 @@
 {@{clsName: CollectorGroup, localId: 1, title: "编译依赖组(仅提供依赖)",
-   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: -53, y: -483}}
+   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: -74, y: -635}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
   preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 10,
-    @ptr 15
+    @ref 10,
+    @ref 15
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: CollectorPackage, localId: 2,
    typeSymbol: "assetor.CollectorPackage", features: @i 0x40, position: {x: -92, y: -48}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   packageName: Default,
   packageVersion: "0.0.0",
   groups: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>", count: 6}
-    @ptr 4,
-    @ptr 1,
-    @ptr 13,
-    @ptr 19,
-    @ptr 20,
-    @ptr 25
+    @ref 4,
+    @ref 1,
+    @ref 13,
+    @ref 19,
+    @ref 20,
+    @ref 25
   ],
-  ignoreService: @ptr 0
+  ignoreService: @ref 0
 }
 {@{clsName: BuildPipelineTask, localId: 3,
    typeSymbol: "assetor.BuildPipelineTask", features: @i 0x40, position: {x: -198, y: 210}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
-  buildTarget: 19,
+  buildTarget: StandaloneWindows64,
   compression: 0,
   useAssetDependencyDB: false,
   preBuildTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 11,
-    @ptr 12
+    @ref 11,
+    @ref 12
   ],
   buildTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 6
+    @ref 6
   ],
   postBuildTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}]
 }
 {@{clsName: CollectorGroup, localId: 4, title: Sprites收集组,
-   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 343, y: 543}}
+   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 264, y: 555}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
   preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 5
+    @ref 5
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 5, title: SpriteGroup收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 547, y: 558}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 468, y: 570}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Sprites",
   recursive: true,
@@ -78,26 +78,26 @@
     Sprite,
     Texture2D
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: EditorBuildTask, localId: 6,
    typeSymbol: "assetor.EditorBuildTask", features: @i 0x40, position: {x: 20, y: 414}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   binFilePath: "Assets/Resources/manifest.bin",
   textFilePath: "Assets/Resources/manifest.dson"
 }
 {@{clsName: Collector, localId: 7, title: MOB配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 551, y: 4}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 649, y: -182}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Monster",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 9,
   bundleTags: [],
   assetIndexes: 0,
@@ -106,12 +106,12 @@
   noIndexTypes: [
     asset
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 8, title: Shader,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 552, y: -456}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 530, y: -608}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Shaders",
   recursive: true,
@@ -124,21 +124,21 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: PackageBuilder, localId: 9, localPath: EditorPacker, name: EditorPacker,
    typeSymbol: "assetor.PackageBuilder", features: @i 0x48, position: {x: -424, y: -23}}
-  package: @ptr 2,
-  buildTask: @ptr 3
+  package: @ref 2,
+  buildTask: @ref 3
 }
 {@{clsName: Collector, localId: 10, title: Scripts,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 162, y: -527}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 140, y: -679}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/Scripts",
   recursive: true,
-  collectorType: 1,
+  collectorType: DependBundle,
   provided: true,
   groupBy: 0,
   groupDepth: 1,
@@ -147,19 +147,19 @@
   uniqueIndexes: 0,
   ancestorPath: "",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: BuildDependencyTask, localId: 11,
    typeSymbol: "assetor.BuildDependencyTask", features: @i 0x40, position: {x: -315, y: 411}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   autoIgnoreLibrary: true
 }
 {@{clsName: BuildIndexesTask, localId: 12,
    typeSymbol: "assetor.BuildIndexesTask", features: @i 0x40, position: {x: -140, y: 410}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   reportLog: true,
   reportPath: "Assets/Editor/IndexReport.log",
@@ -176,25 +176,25 @@
   ]
 }
 {@{clsName: CollectorGroup, localId: 13, title: 预制件和场景,
-   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 364, y: -369}}
+   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 342, y: -521}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
   preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 14,
-    @ptr 16,
-    @ptr 8,
-    @ptr 31
+    @ref 14,
+    @ref 16,
+    @ref 8,
+    @ref 31
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 14, title: 预制件,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 552, y: -322}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 530, y: -474}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Prefabs",
   recursive: true,
@@ -207,12 +207,12 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF/Prefabs",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 15, title: "TextMesh Pro",
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 162, y: -378}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 140, y: -530}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/TextMesh Pro",
   recursive: true,
@@ -225,12 +225,12 @@
   uniqueIndexes: 0,
   ancestorPath: "",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 16, title: Scene,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 724, y: -322}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 702, y: -474}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Scenes",
   recursive: true,
@@ -243,18 +243,18 @@
   uniqueIndexes: FileName,
   ancestorPath: "",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 17, title: NPC配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 550, y: 136}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 648, y: -50}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Npc",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 9,
   bundleTags: [],
   assetIndexes: 0,
@@ -263,12 +263,12 @@
   noIndexTypes: [
     asset
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 18, title: Char动画收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 742, y: -121}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 840, y: -307}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Character",
   recursive: true,
@@ -284,53 +284,54 @@
     SpriteAnimationClip,
     SpriteAnimation
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: CollectorGroup, localId: 19, title: Config收集器,
    typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 273, y: -11}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
-  preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>", count: 10}
-    @ptr 21,
-    @ptr 7,
-    @ptr 17,
-    @ptr 18,
-    @ptr 22,
-    @ptr 24,
-    @ptr 28,
-    @ptr 29,
-    @ptr 30,
-    @ptr 32
+  preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>", count: 11}
+    @ref 21,
+    @ref 7,
+    @ref 17,
+    @ref 18,
+    @ref 22,
+    @ref 24,
+    @ref 28,
+    @ref 29,
+    @ref 30,
+    @ref 32,
+    @ref 33
   ],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
-  classifier: @ptr 27
+  classifier: @ref 27
 }
 {@{clsName: CollectorGroup, localId: 20, title: 音效收集组,
-   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 343, y: 728}}
+   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 264, y: 740}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
   preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 23
+    @ref 23
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 21, title: Char配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 551, y: -121}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 649, y: -307}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Character",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 9,
   bundleTags: [],
   assetIndexes: 0,
@@ -339,12 +340,12 @@
   noIndexTypes: [
     asset
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 22, title: NPC动画收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 742, y: 136}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 840, y: -50}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Npc",
   recursive: true,
@@ -357,12 +358,12 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF/Config",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 23, title: AudioGroup收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 544, y: 728}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 465, y: 740}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Sounds",
   recursive: true,
@@ -377,12 +378,12 @@
   noIndexTypes: [
     AudioClip
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 24, title: MOB动画收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 742, y: 3}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 840, y: -183}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Monster",
   recursive: true,
@@ -398,25 +399,25 @@
     SpriteAnimationClip,
     SpriteAnimation
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: CollectorGroup, localId: 25, title: Music收集组,
-   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 343, y: 908}}
+   typeSymbol: "assetor.CollectorGroup", features: @i 0x40, position: {x: 264, y: 920}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   enabled: true,
   bundleTags: [],
   preTasks: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}],
   collectors: [@{clsName: "List[ObjectPath]", typeSymbol: "List<common.ObjectPath>"}
-    @ptr 26
+    @ref 26
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 26, title: Music收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 544, y: 880}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 465, y: 892}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Music",
   recursive: true,
@@ -429,32 +430,35 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF/",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: ConfigClassifier, localId: 27,
    typeSymbol: "assetor.ConfigClassifier", features: @i 0x40, position: {x: 288, y: 175}}
   rawFileExtensions: [
     lst,
+    char,
     mob,
     npc,
     obj,
     map,
     til,
     twn,
-    dgn
+    dgn,
+    st,
+    act
   ],
   ignoreFileExtensions: []
 }
 {@{clsName: Collector, localId: 28, title: Town配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 546, y: 413}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 644, y: 225}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Town",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 9,
   bundleTags: [],
   assetIndexes: 0,
@@ -463,18 +467,18 @@
   noIndexTypes: [
     asset
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 29, title: Dungeon配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 742, y: 413}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 840, y: 225}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Dungeon",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 2,
   bundleTags: [],
   assetIndexes: 0,
@@ -483,30 +487,30 @@
   noIndexTypes: [
     asset
   ],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 30, title: Map配置收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 554, y: 272}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 652, y: 84}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Map",
   recursive: true,
-  collectorType: 3,
+  collectorType: RawFile,
   provided: false,
-  groupBy: 1,
+  groupBy: Collector,
   groupDepth: 9,
   bundleTags: [],
   assetIndexes: 0,
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF/Config",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 31, title: 材质球,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 724, y: -450}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 702, y: -602}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Materials",
   recursive: true,
@@ -519,12 +523,12 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
 }
 {@{clsName: Collector, localId: 32, title: Map动画收集器,
-   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 742, y: 272}}
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 840, y: 84}}
   name: "",
-  guard: @ptr 0,
+  guard: @ref 0,
   flags: 0,
   collectPath: "Assets/DNF/Config/Map",
   recursive: true,
@@ -537,5 +541,25 @@
   uniqueIndexes: RelativeToAncestor,
   ancestorPath: "Assets/DNF/Config",
   noIndexTypes: [],
-  classifier: @ptr 0
+  classifier: @ref 0
+}
+{@{clsName: Collector, localId: 33, title: State配置收集器,
+   typeSymbol: "assetor.Collector", features: @i 0x40, position: {x: 643, y: 357}}
+  name: "",
+  guard: @ref 0,
+  flags: 0,
+  collectPath: "Assets/DNF/Config/State",
+  recursive: true,
+  collectorType: RawFile,
+  provided: false,
+  groupBy: Collector,
+  groupDepth: 9,
+  bundleTags: [],
+  assetIndexes: 0,
+  uniqueIndexes: RelativeToAncestor,
+  ancestorPath: "Assets/DNF/Config",
+  noIndexTypes: [
+    asset
+  ],
+  classifier: @ref 0
 }

@@ -44,6 +44,7 @@ public abstract class SComponent
     [NonSerialized] private Scene _scene;
     [NonSerialized] private ComponentId _cid;
     [NonSerialized] private ComponentStatus _status = ComponentStatus.New;
+    private bool _enabled = true; // 启用状态
 
     [NonSerialized] private SComponent _next; // 索引用，避免为每个组件创建一个List
     [NonSerialized] internal SIndexes indexes = SIndexes.Create(); // 索引缓存
@@ -102,6 +103,11 @@ public abstract class SComponent
             }
             _cid = value;
         }
+    }
+
+    public bool Enabled {
+        get => _enabled;
+        set => _enabled = value;
     }
 
     public Scene Scene => _scene;

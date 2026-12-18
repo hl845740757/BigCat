@@ -112,9 +112,8 @@ public sealed class Sheet : IValueProvider
     /// </summary>
     /// <param name="name"></param>
     /// <returns></returns>
-    public Header? RemoveHeader(string name) {
-        headers.Remove(name, out Header header);
-        return header;
+    public bool RemoveHeader(string name, out Header header) {
+        return headers.Remove(name, out header);
     }
 
     /// <summary>

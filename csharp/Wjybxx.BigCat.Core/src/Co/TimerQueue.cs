@@ -46,8 +46,8 @@ public sealed class TimerQueue : ITimerQueue
 #nullable disable
     private IEventLoop? _eventLoop;
     private ITimeProvider _time;
-    private readonly Dictionary<long, PromiseTask> _taskDic;
-    private readonly BetterIndexedPriorityQueue<PromiseTask> _taskQueue;
+    private readonly Dictionary<long, PromiseTask> _taskDic; // 所有Timer
+    private readonly BetterIndexedPriorityQueue<PromiseTask> _taskQueue; // 运行中的Timer
     private Status _status;
 #nullable restore
 
@@ -91,8 +91,7 @@ public sealed class TimerQueue : ITimerQueue
     #region 生命周期
 
     public bool IsRunning => _status == Status.Running;
-    public bool IsShuttingDown => _status >= Status.ShuttingDown;
-    public bool IsShutdown => _status >= Status.Shutdown;
+    public bool IsStopped => _status >= Status.Stopped;
 
     /// <summary>
     /// 启动定时器队列（可选，添加定时器时自动启动）
@@ -117,8 +116,10 @@ public sealed class TimerQueue : ITimerQueue
 
             bool enqueued = false;
             if (task.Trigger(time)) {
-                if (IsShuttingDown) {
+                if (!IsRunning) {
                     task.Cancel();
+                } else if (task.IsSuspended) {
+                    enqueued = true;
                 } else {
                     _taskQueue.Enqueue(task);
                     enqueued = true;
@@ -136,10 +137,10 @@ public sealed class TimerQueue : ITimerQueue
     /// </summary>
     /// <param name="quietly">是否静默关闭，不使运行中的任务进入取消状态，可能导致Promise无法被回收</param>
     public void Stop(bool quietly = false) {
-        if (IsShuttingDown) {
+        if (_status >= Status.Stopping) {
             return;
         }
-        _status = Status.ShuttingDown;
+        _status = Status.Stopping;
         while (_taskQueue.TryDequeue(out PromiseTask task)) {
             if (!quietly) {
                 task.Cancel();
@@ -158,7 +159,7 @@ public sealed class TimerQueue : ITimerQueue
             }
         }
         // 若还有残留则直接丢弃
-        _status = Status.Shutdown;
+        _status = Status.Stopped;
         _taskQueue.Clear();
         _taskDic.Clear();
     }
@@ -469,12 +470,13 @@ public sealed class TimerQueue : ITimerQueue
     /// 注：立即使Task进入被取消状态可能违背正常的时序期望，await语法安全。
     /// </summary>
     internal void Schedule(PromiseTask task) {
-        if (IsShuttingDown) {
+        if (_status >= Status.Stopping) {
             task.Cancel();
             PromiseTask.Release(task);
             return;
         }
         if (_status == Status.Unstarted) {
+            Debug.Assert(_time != null);
             _status = Status.Running;
         }
         _taskQueue.Add(task);
@@ -506,8 +508,8 @@ public sealed class TimerQueue : ITimerQueue
     {
         Unstarted = 0,
         Running = 1,
-        ShuttingDown = 2,
-        Shutdown = 3
+        Stopping = 2,
+        Stopped = 3
     }
 
     private class TaskComparer : IComparer<PromiseTask>

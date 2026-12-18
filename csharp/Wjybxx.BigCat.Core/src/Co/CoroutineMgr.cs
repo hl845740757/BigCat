@@ -42,7 +42,7 @@ namespace Wjybxx.BigCat.Co
 ///
 /// 注：由于EventLoop的引用不可变更，因此CoroutineMgr对象池需要按EventLoop管理。
 /// (Coroutine只有在协程退出，且用户销毁上下文的情况下才被回收，因此协程字典在Stop/Reset时直接清理是不安全的)
-/// TODO 再考虑池化问题
+/// TODO 再考虑池化问题，或者场景内不使用协程
 /// </summary>
 [NotThreadSafe]
 public class CoroutineMgr : ICoroutineMgr
@@ -97,8 +97,7 @@ public class CoroutineMgr : ICoroutineMgr
     #region 生命周期
 
     public bool IsRunning => _status == Status.Running;
-    public bool IsShuttingDown => _status >= Status.ShuttingDown;
-    public bool IsShutdown => _status >= Status.Shutdown;
+    public bool IsStopped => _status >= Status.Stopped;
 
     /// <summary>
     /// 启动协程调度器
@@ -124,14 +123,14 @@ public class CoroutineMgr : ICoroutineMgr
         if (_status < Status.Running) {
             return;
         }
-        _status = Status.ShuttingDown;
+        _status = Status.Stopping;
         // 中断协程
         foreach (var coroutine in _coroutineDic.Values.ToArray()) {
             InterruptTask(coroutine);
             InterruptUser(coroutine);
         }
         _timerQueue.Stop(quietly);
-        _status = Status.Shutdown;
+        _status = Status.Stopped;
     }
 
     /// <summary>
@@ -615,8 +614,9 @@ public class CoroutineMgr : ICoroutineMgr
         asyncTask.gatingFrame = _timerQueue.GetGatingFrame(delayFrame);
         //
         asyncTask.BindCoroutine(coroutine);
-        _timerQueue.Schedule(asyncTask);
-        return promise.VoidFuture;
+        long taskId = asyncTask.id;
+        _timerQueue.Schedule(asyncTask); // 可能被回收
+        return promise.VoidFuture.WithTaskId(taskId);
     }
 
     /// <summary>
@@ -686,6 +686,8 @@ public class CoroutineMgr : ICoroutineMgr
 
     private PromiseTask AddCanceller<T>(ValuePromise<T> promise, int rid, double timeout, CancellationToken cancelToken = default) {
         Debug.Assert(timeout > 0);
+        Debug.Assert(_timerQueue.IsRunning, "timerQueue.IsRunning");
+        //
         PromiseTask asyncTask = PromiseTask.Acquire();
         asyncTask.id = PromiseTask.NextId();
         asyncTask.TaskType = TaskBuilder.TYPE_CANCELLER;
@@ -705,8 +707,8 @@ public class CoroutineMgr : ICoroutineMgr
     {
         Unstarted = 0,
         Running = 1,
-        ShuttingDown = 2,
-        Shutdown = 3,
+        Stopping = 2,
+        Stopped = 3,
     }
 
     #endregion

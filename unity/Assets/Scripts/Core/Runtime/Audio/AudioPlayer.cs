@@ -176,11 +176,16 @@ public class AudioPlayer : MonoBehaviour
                 assetHandles.Add(audioPath, handle);
             }
             if (handle.IsErrorHandle) {
+                ReleaseHandle(handle);
                 return;
             }
             if (handle.IsCompleted) {
                 OnLoadCompleted(handle, in request);
             } else {
+                // 短音频的重复请求会被丢弃；被丢弃的请求需要归还其持有的引用
+                if (requests.ContainsKey(handle.HandleId)) {
+                    handle.Release();
+                }
                 requests[handle.HandleId] = request;
                 handle.Completed += _onLoadCompleted;
             }
@@ -237,6 +242,10 @@ public class AudioPlayer : MonoBehaviour
     }
 
     private void OnLoadCompleted(AssetHandle handle, in AudioRequest request) {
+        if (!handle.IsSucceeded) {
+            ReleaseHandle(handle);
+            return;
+        }
         AudioGroup audioGroup = handle.GetAsset<AudioGroup>();
         AudioClip audioClip = audioGroup.GetAudioClip(request.clipName);
         if (!audioClip) {

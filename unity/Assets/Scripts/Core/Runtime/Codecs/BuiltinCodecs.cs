@@ -46,7 +46,7 @@ public static class BuiltinCodecs
             {
                 "max" => reader.ReadDouble4().ToVector3(),
                 "size" => min + reader.ReadDouble4().ToVector3(),
-                _ => throw new InvalidOperationException("Unknown MinMaxAABB format"),
+                _ => throw new InvalidOperationException(reader.CurrentName),
             };
             reader.ReadEndObject();
             return new MinMaxAABB(min, max);

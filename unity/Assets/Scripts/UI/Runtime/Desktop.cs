@@ -43,6 +43,20 @@ public sealed class Desktop
     /// 当前桌面的窗口
     /// </summary>
     private readonly List<Window> _stack = new(4);
+
+    /// <summary>
+    /// 未被上方窗口覆盖的暴露区域(互不相交的矩形集合)
+    /// </summary>
+    private List<Rect> _exposedRegion = new(16);
+    /// <summary>
+    /// 区域扣除时的临时缓冲，与<see cref="_exposedRegion"/>交换复用
+    /// </summary>
+    private List<Rect> _tempRegion = new(16);
+    /// <summary>
+    /// 世界包围盒计算的角点缓存
+    /// </summary>
+    private readonly Vector3[] _corners = new Vector3[4];
+
     /// <summary>
     /// 窗口开启序号
     /// (用于实现新打开的窗口在更上层)
@@ -175,7 +189,6 @@ public sealed class Desktop
 
     /// <summary>
     /// 重排序Window层级
-    /// 
     /// TODO PC游戏的话，窗口是可以挪动的，需要动态处理Window的Active状态；暂改为public，允许用户随时调用。
     /// </summary>
     public void SortWindows() {
@@ -188,12 +201,10 @@ public sealed class Desktop
             window.openOrder = ++openOrder;
         }
         _stack.Sort(WindowComparer.Inst);
-        // 理论上可以不设置Active，但不必要的渲染会浪费性能
         for (int index = _stack.Count - 1; index >= 0; index--) {
-            Window window = _stack[index];
-            window.transform.SetSiblingIndex(index);
-            window.gameObject.SetActive(!IsOverlapped(window, index));
+            _stack[index].transform.SetSiblingIndex(index);
         }
+        UpdateActiveState();
         // 修正Window的画布层级 -- 需要为每个Window画布预留一段层级，才能确保上面界面的Node一定显示在最上面
         const int sortOrderPerWindow = WindowCfg.MAX_SORT_ORDER + 1;
         for (int index = 0; index < _stack.Count; index++) {
@@ -202,20 +213,87 @@ public sealed class Desktop
         }
     }
 
-    private bool IsOverlapped(Window window, int index) {
-        // 完整测试的话会比较复杂，开销也比较大，先只做简单测试，即要求必须某个单一界面完整覆盖
-        // 理论上可能被多个界面组合覆盖
-        Rect winTransRect = window.transform.rect;
-        for (int i = index + 1; i < _stack.Count; i++) {
-            if (_stack[i].DisplayMode == WindowDisplayMode.Fullscreen) {
-                return true;
+    /// <summary>
+    /// 自顶向下维护"未被上方窗口覆盖的暴露区域"：
+    /// 窗口可见 ⇔ 其矩形与暴露区域存在交集，被上方窗口组合完全覆盖的窗口隐藏。
+    /// </summary>
+    private void UpdateActiveState() {
+        _exposedRegion.Clear();
+        // 以画布为初始区域，顺带剔除完全在屏幕外的窗口
+        _exposedRegion.Add(GetWorldAABB((RectTransform)_canvas.transform));
+        for (int i = _stack.Count - 1; i >= 0; i--) {
+            Window window = _stack[i]; // 暂不处理最小化和最大化逻辑
+            Rect rect = GetWorldAABB(window.transform);
+            bool visible = RegionOverlaps(_exposedRegion, rect);
+            window.gameObject.SetActive(visible);
+            if (visible) {
+                SubtractRect(rect); // 已隐藏的窗口不遮挡下方：其矩形必包含于上方窗口的并集，扣除是空操作
             }
-            Rect upperRect = _stack[i].transform.rect;
-            if (upperRect.Overlaps(winTransRect)) {
-                return true; // TODO 存在旋转的情况下正确吗？
+        }
+    }
+
+    /// <summary>
+    /// 暴露区域与矩形的严格相交测试
+    /// 注：贴边(零面积交集)不算相交，因此不能使用Rect.Overlaps。
+    /// </summary>
+    private static bool RegionOverlaps(List<Rect> region, Rect rect) {
+        for (int index = 0; index < region.Count; index++) {
+            Rect piece = region[index];
+            if (piece.xMin < rect.xMax && rect.xMin < piece.xMax
+                                       && piece.yMin < rect.yMax && rect.yMin < piece.yMax) {
+                return true;
             }
         }
         return false;
+    }
+
+    /// <summary>
+    /// 从暴露区域中扣除矩形
+    ///
+    /// 注：
+    /// 1.结果保持互不相交，每个相交片段最多拆分为4条带。
+    /// 2.不考虑旋转，矩形以世界空间AABB参与运算。
+    /// </summary>
+    private void SubtractRect(Rect rect) {
+        List<Rect> temp = _tempRegion;
+        List<Rect> region = _exposedRegion;
+        temp.Clear();
+        for (int index = 0; index < region.Count; index++) {
+            Rect piece = region[index];
+            if (piece.xMin >= rect.xMax || rect.xMin >= piece.xMax
+                                        || piece.yMin >= rect.yMax || rect.yMin >= piece.yMax) {
+                temp.Add(piece); // 不相交，原样保留
+                continue;
+            }
+            float xMin = Mathf.Max(piece.xMin, rect.xMin);
+            float xMax = Mathf.Min(piece.xMax, rect.xMax);
+            float yMin = Mathf.Max(piece.yMin, rect.yMin);
+            float yMax = Mathf.Min(piece.yMax, rect.yMax);
+            // 左、右、下、上四条带，天然互不相交
+            if (piece.xMin < xMin) temp.Add(Rect.MinMaxRect(piece.xMin, piece.yMin, xMin, piece.yMax));
+            if (xMax < piece.xMax) temp.Add(Rect.MinMaxRect(xMax, piece.yMin, piece.xMax, piece.yMax));
+            if (piece.yMin < yMin) temp.Add(Rect.MinMaxRect(xMin, piece.yMin, xMax, yMin));
+            if (yMax < piece.yMax) temp.Add(Rect.MinMaxRect(xMin, yMax, xMax, piece.yMax));
+        }
+        (_exposedRegion, _tempRegion) = (_tempRegion, _exposedRegion); // 交换复用，避免分配
+    }
+
+    /// <summary>
+    /// 获取变换的世界空间AABB
+    ///
+    /// 注：
+    /// 1.所有窗口都是Canvas的直接子节点，世界空间坐标可直接比较。
+    /// 2.transform.rect不含窗口在屏幕上的位置，不能直接用于相交测试。
+    /// </summary>
+    private Rect GetWorldAABB(RectTransform rt) {
+        rt.GetWorldCorners(_corners);
+        Vector3 min = _corners[0];
+        Vector3 max = _corners[0];
+        for (int i = 1; i < 4; i++) {
+            min = Vector3.Min(min, _corners[i]);
+            max = Vector3.Max(max, _corners[i]);
+        }
+        return Rect.MinMaxRect(min.x, min.y, max.x, max.y);
     }
 
     private class WindowComparer : IComparer<Window>
@@ -229,6 +307,7 @@ public sealed class Desktop
             int r = lhs.windowCfg.sortLayer.CompareTo(rhs.windowCfg.sortLayer);
             if (r != 0) return r;
             r = lhs.windowCfg.sortOrder.CompareTo(rhs.windowCfg.sortOrder);
+            if (r != 0) return r;
             return lhs.openOrder.CompareTo(rhs.openOrder);
         }
     }

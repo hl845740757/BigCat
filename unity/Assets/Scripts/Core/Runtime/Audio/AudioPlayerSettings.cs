@@ -47,7 +47,19 @@ public sealed class AudioPlayerSettings
     public float realPitch;
     public bool realMute;
 
-    public void SyncFrom(AudioPlayerSettings source) {
+    public void Update() {
+        if (parent != null) {
+            realMute = parent.realMute || mute;
+            realPitch = parent.realPitch * pitch;
+            realVolume = parent.realVolume * volume;
+        } else {
+            realMute = mute;
+            realPitch = pitch;
+            realVolume = volume;
+        }
+    }
+
+    public void CopyFrom(AudioPlayerSettings source) {
         this.volume = source.volume;
         this.pitch = source.pitch;
         this.mute = source.mute;

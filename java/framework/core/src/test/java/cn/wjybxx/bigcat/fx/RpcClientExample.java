@@ -114,7 +114,7 @@ public class RpcClientExample extends EventLoopModule implements ExtensibleServi
     private void testAsyncCall() {
         String msg = createMessage("这是一个异步调用，可监听结果");
         rpcClient.call(serverAddr, RpcServiceExampleProxy.hello(Request.ofString(msg)))
-                .thenApply((ctx, result) -> {
+                .thenApply((result) -> {
                     // 启用本地共享的情况下应当是同一个字符串
                     Assertions.assertSame(msg, result.getString());
                     Assertions.assertTrue(worker.inEventLoop(), "worker.inEventLoop");
@@ -140,7 +140,7 @@ public class RpcClientExample extends EventLoopModule implements ExtensibleServi
     private void testContext() {
         String msg = createMessage("这是一个异步调用，目标函数有Context");
         rpcClient.call(serverAddr, RpcServiceExampleProxy.contextHello(Request.ofString(msg)))
-                .thenApply((ctx, result) -> {
+                .thenApply((result) -> {
                     System.out.println(result.getString());
                     return null;
                 });

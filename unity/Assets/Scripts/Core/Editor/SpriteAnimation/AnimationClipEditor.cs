@@ -592,8 +592,10 @@ public partial class AnimationClipEditor : EditorWindow
             }
             float playTime = context.playTime;
             context.playTime = globalPlayTime;
-            while (context.playTime >= context.playDuration) {
-                context.playTime -= context.playDuration;
+            if (context.playDuration > 0f) {
+                context.playTime %= context.playDuration;
+            } else {
+                context.playTime = 0f; // 播放区间时长为0时避免死循环
             }
             int frameIndex = context.frameIndex;
             if (context.playTime < playTime) { // 回环或调整slider
@@ -1228,7 +1230,7 @@ public partial class AnimationClipEditor : EditorWindow
         }
         AABBField aabb = (AABBField)element;
         aabb.SetValueWithoutNotify(boxArray[index]);
-        element.userData = new BoxContext(context, true, index);
+        element.userData = new BoxContext(context, isAttackBox, index);
     }
 
     private VisualElement MakeBoxItem() {

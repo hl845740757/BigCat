@@ -198,13 +198,13 @@ public static class ExcelConstants
         int spIndex = options.IndexOf('{');
         if (spIndex < 0) {
             DsonObject<string> result = new DsonObject<string>(1);
-            string mode = ToolUtil.DeleteWhitespace(options);
+            string mode = MiscUtil.DeleteWhitespace(options);
             if (appendMode) {
                 result.Add(KEY_MODE, new DsonString(mode));
             }
             return result;
         } else {
-            string mode = ToolUtil.DeleteWhitespace(options.Substring(0, spIndex));
+            string mode = MiscUtil.DeleteWhitespace(options.Substring(0, spIndex));
             DsonObject<string> result = Dsons.FromDson(options.Substring(spIndex)).AsObject();
             if (appendMode) {
                 result.Add(KEY_MODE, new DsonString(mode));

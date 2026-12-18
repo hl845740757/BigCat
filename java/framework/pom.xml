@@ -57,21 +57,21 @@
         <project.reporting.outputEncoding>utf-8</project.reporting.outputEncoding>
 
         <!-- 基础依赖 -->
-        <slf4j.version>2.0.17</slf4j.version>
-        <logback.version>1.5.17</logback.version>
-        <junit.version>5.12.0</junit.version>
+        <slf4j.version>2.0.20</slf4j.version>
+        <logback.version>1.6.8</logback.version>
+        <junit.version>6.1.3</junit.version>
         <!-- 我的commons库 -->
         <commons.version>2.0.0</commons.version>
         <!-- 基础工具库 -->
         <fastutil.version>8.5.14</fastutil.version>
-        <commons-lang3.version>3.17.0</commons-lang3.version>
-        <commons-io.version>2.18.0</commons-io.version>
-        <commons-codec.version>1.18.0</commons-codec.version>
-        <guava.version>33.4.0-jre</guava.version>
+        <commons-lang3.version>3.22.0</commons-lang3.version>
+        <commons-io.version>2.22.0</commons-io.version>
+        <commons-codec.version>1.23.0</commons-codec.version>
+        <guava.version>33.8.0-jre</guava.version>
         <guice.version>7.0.0</guice.version>
 
         <!-- 特殊依赖 -->
-        <netty.version>4.1.119.Final</netty.version>
+        <netty.version>4.1.141.Final</netty.version>
         <bson.version>4.11.5</bson.version>
         <pb.version>3.25.6</pb.version> <!-- 4.26尚不稳定 -->
     </properties>

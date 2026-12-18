@@ -70,7 +70,7 @@ public class FxUtils {
     /** 创建所有的模块 */
     public static void createModules(WorkerBuilder builder) {
         List<EventLoopModule> moduleList = new ArrayList<>(builder.getModuleClasses().size());
-        if (builder.getDelegated().getModules().size() > 0) {
+        if (!builder.getDelegated().getModules().isEmpty()) {
             moduleList.addAll(builder.getDelegated().getModules());
         }
         Injector injector = builder.getInjector();

@@ -99,7 +99,7 @@ public class PBFileGenerator
     }
 
     private static bool HasContent(string line) {
-        int idx = ToolUtil.IndexOfNonWhitespace(line);
+        int idx = MiscUtil.IndexOfNonWhitespace(line);
         return idx >= 0 && line[idx] != '/';
     }
 

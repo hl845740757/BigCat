@@ -26,13 +26,12 @@ namespace Wjybxx.BigCat.Editor.DataScript
 /// 注：
 /// 1.该枚举仅用于指示如何展示数据，不用于运行时。
 /// 2.编辑器直接按数组方式操作结构，不检测字段名和类型 - 投影可提高灵活性。
-/// 3.这里的枚举只包含可特殊映射的样式，Map以及Nullable这类不支持映射的样式不在此枚举
+/// 3.配置层面避免EnumSet，可以在反序列化时将List转换为EnumSet
 /// </summary>
 public enum DisplayType
 {
     Default, // 根据字段类型和配置数据自动推测
     List, // 所有的集合类型默认都使用List类型展示；Map也可以指定为List，解码兼容
-    Sheet, // 表单，List的特殊样式
 
     AssetPath, // string类型特殊样式，string值为资产路径，编辑器会提供点击定位功能
     ObjectPath, // 资产对象引用 [collection, localPath, localId, type]
@@ -50,7 +49,5 @@ public enum DisplayType
     Color32, // int32(r,g,b,a)
     Euler32, // int32(x,y,z)，xyz限制在[0, 360]
     MinMaxAABB, // 包围盒
-    EnumSet, // 枚举集合
-    EnumSet64, // 64位枚举集合
 }
 }

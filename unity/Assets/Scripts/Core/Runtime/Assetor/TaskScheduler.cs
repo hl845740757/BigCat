@@ -99,7 +99,7 @@ public sealed class TaskScheduler : BranchTask<Blackboard>
                 children.RemoveAt(index--);
             }
             // 检测超时
-            if ((index & 7) == 0 && RealTime - _frameTime >= _maxTimeSlice) {
+            if (RealTime - _frameTime >= _maxTimeSlice) {
                 break;
             }
         }
@@ -125,6 +125,7 @@ public sealed class TaskScheduler : BranchTask<Blackboard>
 
     protected override void OnChildCompleted(Task<Blackboard> child) {
         if (child is ResourceTask task) {
+            // 拉取结果到Promise - 进度则需要实现者手动同步 
             task.promise.status = task.Status switch
             {
                 TaskStatus.SUCCESS => ELoadStatus.Succeeded,
@@ -142,15 +143,18 @@ public sealed class TaskScheduler : BranchTask<Blackboard>
     /// 通知延迟通知的监听器，允许用户手动调用
     /// </summary>
     public void CheckNotifyTasks() {
-        if (_delayedNotifyTasks.Count == 0) return;
-        for (int index = 0; index < _delayedNotifyTasks.Count; index++) {
-            ResourceTask task = _delayedNotifyTasks[index];
+        List<ResourceTask> tasks = _delayedNotifyTasks;
+        if (tasks.Count == 0) {
+            return;
+        }
+        for (int index = 0; index < tasks.Count; index++) {
+            ResourceTask task = tasks[index];
             if (task.IsDestroyed) { // 回调任务不再影响生命周期
                 continue;
             }
             task.NotifyListeners();
         }
-        _delayedNotifyTasks.Clear();
+        tasks.Clear();
     }
 
     /// <summary>
@@ -172,7 +176,7 @@ public sealed class TaskScheduler : BranchTask<Blackboard>
     }
 
     /// <summary>
-    /// 阻塞等待任务完成
+    /// 阻塞等待任务完成(TODO 考虑删除)
     /// </summary>
     /// <param name="task">要等待的任务</param>
     /// <param name="deadline">截止时间</param>

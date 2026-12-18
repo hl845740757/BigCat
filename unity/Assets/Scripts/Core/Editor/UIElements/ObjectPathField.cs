@@ -227,6 +227,7 @@ public class ObjectPathField : BindableElement, INotifyValueChanged<ObjectPath>,
         return type switch
         {
             ObjectPathType.SpriteOfGroup => new SpriteOfGroupHandler(this),
+            ObjectPathType.AudioOfGroup => new AudioOfGroupHandler(this),
             // ObjectPathType.ExcelRow => new ExcelRowHandler(this),
             // ObjectPathType.ExcelValue => new ExcelValueHandler(this),
             _ => new DefaultPathHandler(this),
@@ -313,7 +314,7 @@ public class ObjectPathField : BindableElement, INotifyValueChanged<ObjectPath>,
 
         public override void InitView() {
             view._localIdField.label = "Index";
-            //
+            // TODO 感觉还是需要支持LocalPath~
             view._localPathField.SetEnabled(false);
             view._localIdField.SetEnabled(true);
             view._selectLocalPathButton.SetEnabled(false);
@@ -396,6 +397,95 @@ public class ObjectPathField : BindableElement, INotifyValueChanged<ObjectPath>,
                 });
             }
             menu.ShowAsContext();
+        }
+    }
+
+    private class AudioOfGroupHandler : ObjectPathHandler
+    {
+        public AudioOfGroupHandler(ObjectPathField view)
+            : base(view) {
+        }
+
+        public override void InitView() {
+            view._localPathField.label = "AudioName";
+            view._localIdField.label = "Index";
+            view._localPathField.tooltip = "";
+            //
+            view._localPathField.SetEnabled(true);
+            view._localIdField.SetEnabled(false);
+            view._selectLocalPathButton.SetEnabled(true);
+            view._selectLocalIdButton.SetEnabled(false);
+        }
+
+        public override void OnClickSelectCollection() {
+            string groupPath = view._collectionField.value;
+            AudioGroup audioGroup = UnityEditorUtil.LoadAudioGroup(groupPath);
+            string groupAssetFolder = audioGroup ? UnityEditorUtil.GetAssetFolderPath(audioGroup) : UnityEditorUtil.audioSearchFolders[0];
+            string filePath = UnityEditorUtil.OpenFilePanel("选择AudioGroup", groupAssetFolder, "asset");
+            if (string.IsNullOrEmpty(filePath)) {
+                return;
+            }
+            string assetPath = UnityEditorUtil.ConvertToAssetPath(filePath);
+            assetPath = UnityEditorUtil.NormalizeAssetPath(assetPath);
+            audioGroup = AssetDatabase.LoadAssetAtPath<AudioGroup>(assetPath);
+            if (audioGroup) {
+                groupPath = audioGroup.preferName ? audioGroup.name : assetPath;
+            } else {
+                groupPath = null;
+            }
+            view._collectionField.value = groupPath;
+        }
+
+        public override void OnClickSelectLocalPath() {
+            AudioGroup audioGroup = LoadAudioGroup();
+            if (!audioGroup) {
+                return;
+            }
+            string bindFolder = SpriteGroup.GetBindFolder(audioGroup, audioGroup.bindFolder);
+            string filePath = UnityEditorUtil.OpenFilePanel("选择音效", bindFolder, "");
+            if (string.IsNullOrEmpty(filePath)) {
+                return;
+            }
+            string assetPath = UnityEditorUtil.ConvertToAssetPath(filePath);
+            AudioClip audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
+            if (!audioClip) {
+                return; // 未选中有效音效，保留原值
+            }
+            view._localPathField.value = audioClip.name;
+            view._localIdField.value = 0;
+        }
+
+        public override void OnClickSelectLocalId() {
+            AudioGroup audioGroup = LoadAudioGroup();
+            if (!audioGroup) {
+                return;
+            }
+            string bindFolder = SpriteGroup.GetBindFolder(audioGroup, audioGroup.bindFolder);
+            string filePath = UnityEditorUtil.OpenFilePanel("选择音效", bindFolder, "");
+            if (string.IsNullOrEmpty(filePath)) {
+                return;
+            }
+            string assetPath = UnityEditorUtil.ConvertToAssetPath(filePath);
+            AudioClip audioClip = AssetDatabase.LoadAssetAtPath<AudioClip>(assetPath);
+            int index = audioClip ? Array.IndexOf(audioGroup.audioClips, audioClip) : -1;
+            if (index < 0) {
+                view._localIdField.value = 0;
+                view._localPathField.value = "";
+                return;
+            }
+            view._localIdField.value = index;
+            view._localPathField.value = audioClip.name;
+        }
+
+        public override void PingCollection() {
+            AudioGroup audioGroup = LoadAudioGroup();
+            if (audioGroup) {
+                EditorGUIUtility.PingObject(audioGroup);
+            }
+        }
+
+        private AudioGroup LoadAudioGroup() {
+            return UnityEditorUtil.LoadAudioGroup(view._collectionField.value);
         }
     }
 

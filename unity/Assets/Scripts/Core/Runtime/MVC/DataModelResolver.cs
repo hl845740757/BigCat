@@ -126,7 +126,7 @@ public class DataModelResolver : IDataModelResolver
             }
             if (indexType == typeof(long)) {
                 int index = item.IsUiIndex ? uiIndex : item.number;
-                _arrayCache[0] = index;
+                _arrayCache[0] = (long)index;
                 return propertyInfo.GetValue(dataModel, _arrayCache);
             }
             if (indexType == typeof(string)) {

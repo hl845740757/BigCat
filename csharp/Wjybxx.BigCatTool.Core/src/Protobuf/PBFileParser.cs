@@ -69,7 +69,7 @@ public sealed class PBFileParser
     /// <param name="text">文件内容</param>
     /// <returns></returns>
     public static PBFile Parse(FileInfo fileInfo, string text) {
-        using (IEnumerator<string> lineIterator = ToolUtil.GetLines(text).GetEnumerator()) {
+        using (IEnumerator<string> lineIterator = MiscUtil.GetLines(text).GetEnumerator()) {
             PBFileParser parser = new PBFileParser(fileInfo, lineIterator);
             parser.Parse();
             return parser.pbFile;
@@ -257,7 +257,7 @@ public sealed class PBFileParser
         int typeEndIdx = genericEndIdx > 0 ? genericEndIdx + 1 : content.IndexOf(' ');
         int opIdx = content.IndexOf('['); // 可选项开始符
 
-        string type = ToolUtil.DeleteWhitespace(content.Substring2(0, typeEndIdx)); // 删除空白字符
+        string type = MiscUtil.DeleteWhitespace(content.Substring2(0, typeEndIdx)); // 删除空白字符
         string name = content.Substring2(typeEndIdx + 1, eqIdx).Trim();
         int number;
         {
@@ -288,8 +288,11 @@ public sealed class PBFileParser
             .Split(',');
         for (int idx = 0; idx < values.Length; idx++) {
             string value = values[idx].Trim();
+            if (value.Length == 0) {
+                continue;
+            }
             if (value[0] == '"') {
-                typeElement.AddReservedName(ToolUtil.Unquote(value));
+                typeElement.AddReservedName(MiscUtil.Unquote(value));
                 continue;
             }
             // 判断是否有to关键字 -- 是否是范围
@@ -633,7 +636,7 @@ public sealed class PBFileParser
 
         string name = content.Substring2(startIdx + 1, eqIdx).Trim();
         string value = content.Substring2(eqIdx + 1, lastIdx).Trim();
-        value = ToolUtil.Unquote(value); // 去掉双引号
+        value = MiscUtil.Unquote(value); // 去掉双引号
         return new KeyValuePair<string, string>(name, value);
     }
 

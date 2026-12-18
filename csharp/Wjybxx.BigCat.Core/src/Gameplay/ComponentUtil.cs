@@ -98,9 +98,8 @@ internal static class ComponentUtil
             int rhs = y.Cid.updateOrder;
             // -1排后面
             if (lhs == -1 || rhs == -1) {
-                if (lhs == -1) return 1;
-                if (rhs == -1) return -1;
-                return 0;
+                if (lhs == -1 && rhs == -1) return 0; // 两者都是-1时必须对称，否则Sort可能抛异常
+                return lhs == -1 ? 1 : -1;
             }
             return lhs.CompareTo(rhs);
         }

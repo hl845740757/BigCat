@@ -86,7 +86,7 @@ public class DSFileParser
     /// <param name="isVirtual">是否是虚拟文件</param>
     /// <returns></returns>
     public static DSFile Parse(FileInfo fileInfo, string text, bool isVirtual = false) {
-        using (IEnumerator<string> lineIterator = ToolUtil.GetLines(text).GetEnumerator()) {
+        using (IEnumerator<string> lineIterator = MiscUtil.GetLines(text).GetEnumerator()) {
             DSFileParser parser = new DSFileParser(fileInfo, isVirtual, lineIterator);
             parser.Parse();
             return parser.dsFile;
@@ -224,7 +224,9 @@ public class DSFileParser
         // 要想安全正确解析这段语法，先读取到 '{' 和 '[ 可以降低难度
         string content = lineInfo.content;
         while (content.LastIndexOf('{') < 0 && content.LastIndexOf('[') < 0) {
-            lineIterator.MoveNext();
+            if (!lineIterator.MoveNext()) {
+                throw new IOException("unexpected eof, unclosed container declaration: " + content);
+            }
             content += lineIterator.Current;
         }
         //
@@ -377,7 +379,7 @@ public class DSFileParser
         int typeEndIdx = genericEndIdx > 0 ? genericEndIdx + 1 : content.IndexOf(' ');
         int opIdx = content.IndexOf('['); // 可选项开始符
 
-        string type = ToolUtil.DeleteWhitespace(content.Substring2(0, typeEndIdx)); // 删除空白字符
+        string type = MiscUtil.DeleteWhitespace(content.Substring2(0, typeEndIdx)); // 删除空白字符
         string name = content.Substring2(typeEndIdx + 1, eqIdx).Trim();
         int number;
         {
@@ -523,6 +525,9 @@ public class DSFileParser
                 // 判断是否是枚举 name = number;
                 if (content.IndexOf('=') > 0) {
                     DSEnumValue enumValue = ParseEnumValue(_context.PopCommentLines(), lineInfo);
+                    if (!_context.fieldNumbers.Add(enumValue.Number)) {
+                        throw new IOException("duplicate enum number: " + enumValue.Number);
+                    }
                     _context.container.AddEnclosedElement(enumValue);
                 } else {
                     throw new IOException("unrecognized content: " + content);
@@ -536,7 +541,7 @@ public class DSFileParser
         string content = lineInfo.content;
         EnsureEndWithSemicolon(content);
         int eqIdx = content.IndexOf('=');
-        int opIdx = content.IndexOf('['); // 可选项开始符
+        int opIdx = content.IndexOf('['); // 可选项开始符(pb语法，已废弃)
 
         string name = content.Substring2(0, eqIdx).Trim();
         int number;
@@ -544,9 +549,16 @@ public class DSFileParser
             string numberString = opIdx > 0
                 ? content.Substring2(eqIdx + 1, opIdx)
                 : content.Substring2(eqIdx + 1, content.Length - 1); // -1去掉 ';'
-            number = ipNumberRegex.IsMatch(numberString)
-                ? ParseIpNumber(numberString) // 支持RGBA或IP样式
-                : DsonTexts.ParseInt32(numberString.Trim()); // 支持16进制
+            numberString = numberString.Trim();
+            numberString = MiscUtil.Unquote(numberString); // 去除ip风格的双引号
+            if (IsIpNumber(numberString)) {
+                number = ParseIpNumber(numberString);
+                commentLines.Add(numberString); // 追加原始IP风格注释
+            } else {
+                number = numberString.Contains("<<") || numberString.Contains(">>")
+                    ? ParseShiftNumber(numberString)
+                    : DsonTexts.ParseInt32(numberString);
+            }
         }
         DSEnumValue enumValue = new DSEnumValue(name, number)
         {
@@ -558,18 +570,35 @@ public class DSFileParser
         return enumValue;
     }
 
-    private static readonly Regex ipNumberRegex = new Regex(@"^(?:\d{1,3}\.){3}\d{1,3}$", RegexOptions.Compiled);
+    // 支持 A.B.C 和 A.B.C.D 两种格式
+    private static readonly Regex ipNumberRegex = new Regex(@"^(?:\d{1,3}\.){2,3}\d{1,3}$", RegexOptions.Compiled);
 
-    private static int ParseIpNumber(string strValue) {
-        string[] parts = ObjectUtil.SplitAndTrim(strValue, '.');
+    private static bool IsIpNumber(string str) {
+        return str.Contains('.', StringComparison.Ordinal) && ipNumberRegex.IsMatch(str);
+    }
+
+    private static int ParseIpNumber(string str) {
+        string[] parts = ObjectUtil.SplitAndTrim(str, '.');
         uint value = (byte.Parse(parts[0]) & 0xFFU) << 24
                      | (byte.Parse(parts[1]) & 0xFFU) << 16
-                     | (byte.Parse(parts[2]) & 0xFFU) << 8
-                     | (byte.Parse(parts[3]) & 0xFFU);
-        // 枚举只能是int，因此首个byte不能超过127
+                     | (byte.Parse(parts[2]) & 0xFFU) << 8;
+        if (parts.Length > 3) {
+            value |= (byte.Parse(parts[3]) & 0xFFU);
+        }
+        // ds不支持uint，因此首个byte不能超过127
         int v = (int)value;
-        if (v < 0) throw new IOException($"invalid enum number: {strValue}");
+        if (v < 0) throw new IOException($"invalid enum number: {str}");
         return v;
+    }
+
+    private static int ParseShiftNumber(string str) {
+        int spIndex = str.IndexOf("<<", StringComparison.Ordinal);
+        if (spIndex < 0) {
+            spIndex = str.IndexOf(">>", StringComparison.Ordinal);
+        }
+        ReadOnlySpan<char> p1 = str.AsSpan(0, spIndex).Trim();
+        ReadOnlySpan<char> p2 = str.AsSpan(spIndex + 2).Trim();
+        return int.Parse(p1) << int.Parse(p2);
     }
 
     #endregion
@@ -664,7 +693,9 @@ public class DSFileParser
         // class Dictionary<TKey, TValue> : IDictionary<TKey, TValue> where T : struct {
         // 要想安全正确解析这段语法，先读取到 '{' 是很重要的 -- 用户不能在'{'后包含内容
         while (content.LastIndexOf('{') < 0) {
-            lineIterator.MoveNext();
+            if (!lineIterator.MoveNext()) {
+                throw new IOException("unexpected eof, unclosed container declaration: " + content);
+            }
             content += lineIterator.Current;
         }
         //
@@ -775,7 +806,7 @@ public class DSFileParser
 
         string name = content.Substring2(startIdx + 1, eqIdx).Trim();
         string value = content.Substring2(eqIdx + 1, lastIdx).Trim();
-        value = ToolUtil.Unquote(value); // 去掉双引号
+        value = MiscUtil.Unquote(value); // 去掉双引号
         return new KeyValuePair<string, string>(name, value);
     }
 

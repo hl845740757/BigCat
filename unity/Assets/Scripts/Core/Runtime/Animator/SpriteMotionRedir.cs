@@ -25,7 +25,7 @@ namespace Wjybxx.BigCat.Animator
 /// 模型动作映射
 /// </summary>
 [Serializable]
-public struct SpriteMotionRedir
+public class SpriteMotionRedir
 {
     public string name; // 动作名
     public SpriteAnimationClip clip; // 关联的动画

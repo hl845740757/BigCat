@@ -17,6 +17,7 @@
 #endregion
 
 using System;
+using System.Runtime.CompilerServices;
 
 namespace Wjybxx.BigCat.Fx
 {
@@ -101,6 +102,7 @@ public struct RpcMethodSpec<V>
         this.sharable = sharable;
     }
 
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public RpcMethodSpec Unwrap() => new RpcMethodSpec(serviceId, methodId, parameter, sharable);
 
     public int ServiceId {

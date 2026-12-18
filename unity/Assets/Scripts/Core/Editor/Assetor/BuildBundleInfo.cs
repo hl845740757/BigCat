@@ -96,10 +96,6 @@ public sealed class BuildBundleInfo
     /// </summary>
     public string ancestorPath;
     /// <summary>
-    /// 索引深度（相对祖先节点的路径深度，缓存值）
-    /// </summary>
-    public int indexDepth;
-    /// <summary>
     /// Bundle内资源
     /// </summary>
     public readonly List<BuildAssetInfo> assetList = new();

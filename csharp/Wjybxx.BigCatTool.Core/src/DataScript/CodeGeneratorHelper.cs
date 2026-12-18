@@ -42,7 +42,7 @@ namespace Wjybxx.BigCatTool.DataScript
 /// 3.Equals、GetHashCode、ToString、CopyFrom都不是递归的，因此慎用二维List和字典。
 /// 4.已改用private/internal模拟字段的readonly，可以简化反序列化逻辑。
 /// 5.已删除Codec相关代码，即不再支持字段读写代理，可有效降低复杂度；以前考虑的太多，正常配置应该是不需要的。
-/// 6.已删除ssti的特殊处理，最近方案是上游生成scheme时将ssti定义为结构体。
+/// 6.已删除ssti的特殊处理，最佳方案是上游生成scheme时将ssti定义为结构体。
 ///
 /// <h3>关于集合</h3>
 /// 1.用户果需要使用不可变集合，请将不可变集合注册到<see cref="DSRepository"/>，默认为Commons库中的不可变集合。
@@ -126,7 +126,7 @@ public class CodeGeneratorHelper
                 builder.AddNewLine();
             }
             if (comment.StartsWith("//")) {
-                int idx = ToolUtil.IndexOfNonWhitespace(comment, 2);
+                int idx = ObjectUtil.IndexOfNonWhitespace(comment, 2);
                 if (idx > 0) {
                     builder.Add(comment.Substring(idx));
                 }
@@ -913,7 +913,9 @@ public class CodeGeneratorHelper
         if (decodeFeatures != 0) {
             attributeBuilder.AddMember("DecodeFeatures", "($T)$L", TYPE_NAME_DESERIALIZE_FEATURES, (int)decodeFeatures);
         }
-        attributeBuilder.AddMember("NameStyle", "DsonNameStyle.CamelCaseNoPrefix");
+        if (!namedType.IsEnum) {
+            attributeBuilder.AddMember("NameStyle", "DsonNameStyle.CamelCaseNoPrefix");
+        }
         return attributeBuilder.Build();
     }
 

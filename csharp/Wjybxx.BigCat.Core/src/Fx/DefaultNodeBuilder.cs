@@ -35,22 +35,14 @@ public class DefaultNodeBuilder : NodeBuilder
 #else
     public override IWorker Build() {
 #endif
+        if (WorkerFactory == null) {
+            throw new InvalidOperationException("Worker factory is null");
+        }
         if (EventSequencer == null) {
             EventSequencer = new MpUnboundedEventSequencer<WorkerEvent>.Builder(WorkerEvent.FACTORY)
             {
                 WaitStrategy = TimeoutSleepingWaitStrategy.Inst
             }.Build();
-        }
-        if (WorkerFactory == null) {
-            WorkerFactory = (parent, index, controlData) => {
-                return new DefaultWorkerBuilder()
-                {
-                    Parent = parent,
-                    Index = index,
-                    ControlData = controlData,
-                    WorkerId = "Worker-" + index,
-                }.Build();
-            };
         }
         if (ThreadFactory == null) {
             ThreadFactory = new DefaultThreadFactory("Worker");

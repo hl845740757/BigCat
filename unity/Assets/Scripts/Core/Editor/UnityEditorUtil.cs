@@ -27,6 +27,7 @@ using UnityEditor;
 using UnityEditor.UIElements;
 using UnityEngine.UIElements;
 using Wjybxx.BigCat.Core;
+using Wjybxx.BigCat.Editor.Loaders;
 using Wjybxx.BigCatTool;
 using Wjybxx.BTree;
 using Wjybxx.Commons;
@@ -241,7 +242,7 @@ public static class UnityEditorUtil
     /// <param name="assetPath"></param>
     /// <returns></returns>
     public static string NormalizeAssetPath(string assetPath) {
-        return ToolUtil.NormalizeAssetPath(assetPath);
+        return MiscUtil.NormalizeAssetPath(assetPath);
     }
 
     /// <summary>
@@ -259,7 +260,7 @@ public static class UnityEditorUtil
     }
 
     /// <summary>
-    /// 是否是给定
+    /// 是否是给定路径的子路径
     /// </summary>
     /// <param name="path"></param>
     /// <param name="subPath"></param>
@@ -359,67 +360,25 @@ public static class UnityEditorUtil
         return SpriteGroupLoader.LoadSpriteGroup(groupPath);
     }
 
-    private static class SpriteGroupLoader
-    {
-        private static readonly Dictionary<string, SpriteGroup> _nameToSpriteGroup = new(StringComparer.OrdinalIgnoreCase);
-        private static double _lastSearchTime;
-
-        public static SpriteGroup LoadSpriteGroup(string groupPath) {
-            if (string.IsNullOrWhiteSpace(groupPath)) {
-                return null;
-            }
-            // 替换变量占位符 {sm_body8001} => sm_body8001 
-            int idx = groupPath.IndexOf('{');
-            if (idx >= 0) {
-                int endIdx = groupPath.LastIndexOf('}');
-                if (endIdx < idx) {
-                    throw new Exception($"Invalid group path: {groupPath}");
-                }
-                groupPath = groupPath.Substring2(idx + 1, endIdx);
-            }
-            if (groupPath.LastIndexOf('/') > 0) {
-                return AssetDatabase.LoadAssetAtPath<SpriteGroup>(groupPath);
-            }
-            // name引用
-            string assetName = groupPath;
-            if (_nameToSpriteGroup.TryGetValue(assetName, out SpriteGroup spriteGroup)) {
-                if (spriteGroup && assetName == spriteGroup.name) {
-                    return spriteGroup;
-                }
-                _nameToSpriteGroup.Remove(assetName);
-            }
-            // 避免频繁检索资源
-            if (Time.realtimeSinceStartup - _lastSearchTime < 1) {
-                return null;
-            }
-            _lastSearchTime = Time.realtimeSinceStartup;
-            foreach (string guid in AssetDatabase.FindAssets("t:SpriteGroup", spriteSearchFolders)) {
-                string assetPath = AssetDatabase.GUIDToAssetPath(guid);
-                spriteGroup = AssetDatabase.LoadAssetAtPath<SpriteGroup>(assetPath);
-                if (!spriteGroup) {
-                    continue;
-                }
-                string folderName = GetLastDirectoryName(assetPath);
-                _nameToSpriteGroup[spriteGroup.name] = spriteGroup;
-                _nameToSpriteGroup[$"{folderName}/{spriteGroup.name}"] = spriteGroup;
-                //
-                _nameToSpriteGroup[$"{nameof(SpriteGroup)}:{spriteGroup.name}"] = spriteGroup;
-                _nameToSpriteGroup[$"{nameof(SpriteGroup)}:{folderName}/{spriteGroup.name}"] = spriteGroup;
-            }
-            _nameToSpriteGroup.TryGetValue(assetName, out spriteGroup);
-            return spriteGroup;
-        }
-
-        public static Sprite LoadSprite(ObjectPath spritePath) {
-            if (spritePath.IsEmpty || spritePath.localId < 0) { // localId为索引
-                return null;
-            }
-            SpriteGroup spriteGroup = LoadSpriteGroup(spritePath.collection);
-            if (spriteGroup) {
-                return spriteGroup.GetSprite(spritePath);
-            }
+    /// <summary>
+    /// 加载音效
+    /// </summary>
+    /// <param name="path"></param>
+    /// <returns></returns>
+    public static AudioClip LoadAudioClip(ObjectPath path) {
+        if (path.IsEmpty) {
             return null;
         }
+        ObjectPathType type = (ObjectPathType)path.type;
+        return type switch
+        {
+            ObjectPathType.AudioOfGroup => AudioGroupLoader.LoadAudioClip(path),
+            _ => null
+        };
+    }
+
+    public static AudioGroup LoadAudioGroup(string groupPath) {
+        return AudioGroupLoader.LoadAudioGroup(groupPath);
     }
 
     #endregion
@@ -497,7 +456,7 @@ public static class UnityEditorUtil
 
     internal static void SetVectorFieldFlexBasis(VisualElement field, float flexBasis) {
         // label为空会从层次中删除，也可通过Query查询
-        VisualElement values = field.childCount == 1 ? field[0] : field[1]; 
+        VisualElement values = field.childCount == 1 ? field[0] : field[1];
         for (int i = 0; i < values.childCount; i++) {
             values[i].style.flexGrow = 1;
             values[i].style.flexShrink = 1;
@@ -680,11 +639,12 @@ public static class UnityEditorUtil
     private static IDsonConverter CreateConverter() {
         ConverterOptions options = new ConverterOptions.Builder
         {
+            EncodeFeatures = SerializeFeatures.SkipNullValue,
             TextWriterSettings = new DsonTextWriterSettings.Builder()
             {
                 NumberStyle = NumberStyle.Simple,
                 MaxLengthOfUnquoteString = 32,
-            }.Build() as DsonTextWriterSettings
+            }.Build() as DsonTextWriterSettings,
         }.Build();
         DsonConverterBuilder builder = new DsonConverterBuilder() { Options = options };
         TypeCache.TypeCollection codecTypes = TypeCache.GetTypesDerivedFrom<IDsonCodec>();

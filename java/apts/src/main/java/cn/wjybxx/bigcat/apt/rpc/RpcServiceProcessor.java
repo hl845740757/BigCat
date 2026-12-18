@@ -153,9 +153,6 @@ public class RpcServiceProcessor extends MyAbstractProcessor {
                 continue;
             }
             final int methodId = getMethodId(method, annoValueMap);
-            if (methodId == 0) { // 未正确初始化
-                continue;
-            }
             if (method.getModifiers().contains(Modifier.STATIC)) { // 不可以是静态的
                 messager.printMessage(Diagnostic.Kind.ERROR, "RpcMethod method can't be static！", method);
                 continue;
@@ -164,8 +161,9 @@ public class RpcServiceProcessor extends MyAbstractProcessor {
                 messager.printMessage(Diagnostic.Kind.ERROR, "RpcMethod method must be public！", method);
                 continue;
             }
-            if (methodId < 0 || methodId > 9999) {
-                messager.printMessage(Diagnostic.Kind.ERROR, " methodId " + methodId + " must between [0,9999]!", method);
+            // 注意：methodId的取值范围是[1,9999]（见RpcMethod注解），0时显式报错而不是静默跳过
+            if (methodId < 1 || methodId > 9999) {
+                messager.printMessage(Diagnostic.Kind.ERROR, " methodId " + methodId + " must between [1,9999]!", method);
                 continue;
             }
             if (!methodIdSet.add(methodId)) { // 同一个类中的方法id不可以重复

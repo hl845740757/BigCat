@@ -25,8 +25,9 @@ namespace Wjybxx.BigCatTool.Core
 /// <summary>
 /// 文本行信息
 /// 每一行都可能既有内容又有注释，注释仅支持'//'注释
+/// 注：default实例是无效的(content为null)，只允许通过构造函数或Parse创建
 /// </summary>
-public sealed class LineInfo
+public readonly struct LineInfo
 {
     /** 行号 */
     public readonly int ln;

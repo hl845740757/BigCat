@@ -180,7 +180,7 @@ public static class DataEditorUtil
 
     private static Label GetVectorFieldLabel(VisualElement field, int index) {
         VisualElement values = field.childCount == 1 ? field[0] : field[1]; // 可能没有标签
-        if (index >= field.childCount) {
+        if (index >= values.childCount) {
             return null;
         }
         VisualElement inputField = values[index];
@@ -313,8 +313,6 @@ public static class DataEditorUtil
             DisplayType.Color32 => CreateColor32Field(variable, editor),
             DisplayType.Euler32 => CreateEuler32Field(variable, editor),
             DisplayType.MinMaxAABB => CreateAABBField(variable, editor),
-            DisplayType.EnumSet => CreateEnumSetField(variable, editor),
-            DisplayType.EnumSet64 => CreateEnumSet64Field(variable, editor),
             _ => throw new ArgumentException("invalid displayType: " + displayType)
         };
     }
@@ -374,7 +372,7 @@ public static class DataEditorUtil
         field.Bind(editor, variable);
         return field;
     }
-    
+
     public static Toggle CreateBoolField(Variable variable, DataEditor editor) {
         VarBoolField field = new VarBoolField();
         field.Bind(editor, variable);
@@ -531,18 +529,6 @@ public static class DataEditorUtil
 
     public static VarObjectField CreateObjectField(Variable variable, DataEditor editor) {
         VarObjectField field = new VarObjectField();
-        field.Bind(editor, variable);
-        return field;
-    }
-
-    public static VarEnumSetField CreateEnumSetField(Variable variable, DataEditor editor) {
-        VarEnumSetField field = new VarEnumSetField();
-        field.Bind(editor, variable);
-        return field;
-    }
-
-    public static VarEnumSet64Field CreateEnumSet64Field(Variable variable, DataEditor editor) {
-        VarEnumSet64Field field = new VarEnumSet64Field();
         field.Bind(editor, variable);
         return field;
     }

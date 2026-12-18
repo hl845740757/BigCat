@@ -115,13 +115,12 @@ public class SceneMgr
         _coroutineMgr.Start();
     }
 
-
     /// <summary>
     /// 绑定的Worker线程
     /// </summary>
     public IWorker Worker => _worker;
     /// <summary>
-    /// 所有场景的依赖
+    /// 所有场景的依赖(默认为Worker的注入器)
     /// </summary>
     public IInjector Injector {
         get => _injector;

@@ -60,9 +60,9 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
     /** 本地Session，用于Node内的线程通信 */
     private S2SSession localSession;
     /** 超时信息 -- 所有Session的集中处理 */
-    private final IndexedPriorityQueue<RpcRequestStub> stubQueue = new DefaultIndexedPriorityQueue<>(RpcRequestStub::compare);
+    private final IndexedPriorityQueue<RpcTimeoutContext> timeoutQueue = new DefaultIndexedPriorityQueue<>(RpcTimeoutContext::compare);
     /** Stub池 -- 不共享，没必要 */
-    private final ObjectPool<RpcRequestStub> stubPool = new DefaultObjectPool<>(RpcRequestStub::new, RpcRequestStub::reset, 100);
+    private final ObjectPool<RpcTimeoutContext> timeoutContextPool = new DefaultObjectPool<>(RpcTimeoutContext::new, RpcTimeoutContext::reset, 100);
 
     @Override
     public void onAwake() {
@@ -106,16 +106,16 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
     public void removeSession(long sessionId) {
         rpcSupport.removeSession(sessionId);
 
-        List<RpcRequestStub> list = new ArrayList<>();
-        for (RpcRequestStub stub : stubQueue) {
-            if (stub.sessionId == sessionId) {
-                list.add(stub);
+        List<RpcTimeoutContext> list = new ArrayList<>();
+        for (RpcTimeoutContext timeoutContext : timeoutQueue) {
+            if (timeoutContext.sessionId == sessionId) {
+                list.add(timeoutContext);
             }
         }
-        for (RpcRequestStub stub : list) {
-            stub.promise.trySetException(RpcClientException.sessionClosed(stub.destAddr));
-            stubQueue.removeTyped(stub);
-            stubPool.release(stub);
+        for (RpcTimeoutContext timeoutContext : list) {
+            timeoutContext.promise.trySetException(RpcClientException.sessionClosed(timeoutContext.destAddr));
+            timeoutQueue.removeTyped(timeoutContext);
+            timeoutContextPool.release(timeoutContext);
         }
     }
 
@@ -160,9 +160,9 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
         final IPromise<V> promise = worker.newPromise(); // 不可在Worker上阻塞
         // 先保留存根再发送
         {
-            final RpcRequestStub stub = newStub(request, promise, timeModule.getTime() + timeoutMs);
-            session.stubMap.put(stub.requestId, stub);
-            stubQueue.add(stub);
+            final RpcTimeoutContext timeoutContext = newTimeoutContext(request, promise, timeModule.getTime() + timeoutMs);
+            session.timeoutMap.put(timeoutContext.requestId, timeoutContext);
+            timeoutQueue.add(timeoutContext);
         }
         rpcSupport.sendRequest(request); // send以后不可再访问request，可能已被回收
         return promise;
@@ -276,33 +276,33 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
     @Override
     public void update() {
         final long curTime = timeModule.getTime();
-        RpcRequestStub stub;
-        while ((stub = stubQueue.peek()) != null) {
-            if (curTime < stub.deadline) {
+        RpcTimeoutContext timeoutContext;
+        while ((timeoutContext = timeoutQueue.peek()) != null) {
+            if (curTime < timeoutContext.deadline) {
                 return;
             }
-            stubQueue.poll();
+            timeoutQueue.poll();
             // 从关联Session中删除
-            S2SSession session = getSession(stub.sessionId);
+            S2SSession session = getSession(timeoutContext.sessionId);
             if (session != null) {
-                session.stubMap.remove(stub.requestId);
+                session.timeoutMap.remove(timeoutContext.requestId);
             }
             logger.info("rpc timeout, destAddr {}, requestId {}, serviceId {}, methodId {}",
-                    stub.destAddr, stub.requestId, stub.serviceId, stub.methodId);
+                    timeoutContext.destAddr, timeoutContext.requestId, timeoutContext.serviceId, timeoutContext.methodId);
 
-            stub.promise.trySetException(RpcClientException.timeout(stub.destAddr));
-            stubPool.release(stub);
+            timeoutContext.promise.trySetException(RpcClientException.timeout(timeoutContext.destAddr));
+            timeoutContextPool.release(timeoutContext);
         }
     }
 
     @Override
     public void stop() {
-        localSession.stubMap.clear();
+        localSession.timeoutMap.clear();
         for (S2SSession session : sessionMgr.getSessionMap().values()) {
-            session.stubMap.clear();
+            session.timeoutMap.clear();
         }
-        stubQueue.clear();
-        stubPool.clear();
+        timeoutQueue.clear();
+        timeoutContextPool.clear();
     }
 
     // endregion
@@ -379,21 +379,21 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
             RpcResponse.release(response);
             return;
         }
-        RpcRequestStub stub = session.stubMap.remove(response.getRequestId());
-        if (stub == null) {
+        RpcTimeoutContext timeoutContext = session.timeoutMap.remove(response.getRequestId());
+        if (timeoutContext == null) {
             logResponseTimeout(response);
             RpcResponse.release(response);
             return;
         }
-        stubQueue.remove(stub);
+        timeoutQueue.remove(timeoutContext);
 
-        @SuppressWarnings("unchecked") IPromise<Object> promise = (IPromise<Object>) stub.promise;
+        @SuppressWarnings("unchecked") IPromise<Object> promise = (IPromise<Object>) timeoutContext.promise;
         if (response.isSucceeded()) {
             promise.trySetResult(response.getData());
         } else {
             promise.trySetException(RpcServerException.newServerException(response.getErrorCode(), response.getErrorMsg()));
         }
-        stubPool.release(stub); // 回收
+        timeoutContextPool.release(timeoutContext); // 回收
         RpcResponse.release(response);
     }
 
@@ -406,17 +406,17 @@ public final class S2SRpcClient extends EventLoopModule implements RpcClientImpl
 
     // region factory
 
-    private <V> RpcRequestStub newStub(RpcRequest request, IPromise<V> promise, long deadline) {
-        final RpcRequestStub stub = stubPool.acquire();
-        stub.promise = promise;
-        stub.deadline = deadline;
+    private <V> RpcTimeoutContext newTimeoutContext(RpcRequest request, IPromise<V> promise, long deadline) {
+        final RpcTimeoutContext context = timeoutContextPool.acquire();
+        context.promise = promise;
+        context.deadline = deadline;
 
-        stub.sessionId = request.getSessionId();
-        stub.destAddr = request.getDestAddr();
-        stub.requestId = request.getRequestId();
-        stub.serviceId = request.getServiceId();
-        stub.methodId = request.getMethodId();
-        return stub;
+        context.sessionId = request.getSessionId();
+        context.destAddr = request.getDestAddr();
+        context.requestId = request.getRequestId();
+        context.serviceId = request.getServiceId();
+        context.methodId = request.getMethodId();
+        return context;
     }
 
     private RpcRequest newRequest(S2SSession session, WorkerAddr destAddr, RpcMethodSpec<?> methodSpec, int invokeType) {

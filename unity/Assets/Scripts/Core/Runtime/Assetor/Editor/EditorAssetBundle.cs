@@ -106,7 +106,7 @@ public class EditorAssetBundle : IAssetBundle
         if (_bundleInfo.bundleType != EBundleType.AssetBundle) {
             return null;
         }
-        AssetLoadTask task = new AssetLoadTask(this, null, assetType, ELoadMethod.LoadAssetWithSubAssets);
+        AssetLoadTask task = new AssetLoadTask(this, null, assetType, ELoadMethod.LoadAllAssets);
         _scheduler.AddChild(task);
         return task;
     }

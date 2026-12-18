@@ -17,6 +17,7 @@
 #endregion
 
 using System;
+using System.Runtime.InteropServices;
 using UnityEngine;
 using Wjybxx.Dson.Codec.Attributes;
 
@@ -26,6 +27,7 @@ namespace Wjybxx.BigCat.Animator
 /// 动画播放请求
 /// </summary>
 [DsonSerializable]
+[StructLayout(LayoutKind.Auto)]
 public struct AnimationRequest
 {
     public string clipPath; // 播放的动画

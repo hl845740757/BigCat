@@ -86,8 +86,14 @@ public class BuildPackageInfo
             if (bundleInfo.assetList.Count == 0 || bundleInfo.provided) {
                 continue;
             }
+            // 原始文件Bundle需要由单独的任务生成，不能交给Unity构建管线
+            if (bundleInfo.bundleType != EBundleType.AssetBundle) {
+                continue;
+            }
             result.Add(bundleInfo.GetPipelineBuild());
         }
+        // 排序以确保输出稳定
+        result.Sort((a, b) => string.Compare(a.assetBundleName, b.assetBundleName, StringComparison.Ordinal));
         return result;
     }
 }

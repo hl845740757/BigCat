@@ -28,16 +28,25 @@ namespace Wjybxx.BigCat.Gameplay
 public interface IGameUnitAgent
 {
     /// <summary>
-    /// 启动GameObject
+    /// 初始化GameUnit
+    ///
+    /// 1.该方法在Start前调用
+    /// 2.主要用于初始化数据，场景数据同步
+    /// </summary>
+    void Awake(GameUnit gameUnit) {
+    }
+
+    /// <summary>
+    /// 启动GameUnit
     ///
     /// 1.该方法在游戏对象加入场景时调用。
-    /// 2.主要逻辑包括：修正对象数据，调整组件的顺序。
+    /// 2.需要注意系统之间的启动时序。
     /// </summary>
     void Start(GameUnit gameUnit) {
     }
 
     /// <summary>
-    /// 执行GameObject的基础行为Update
+    /// 执行GameUnit的基础行为Update
     /// </summary>
     /// <param name="gameUnit"></param>
     /// <param name="deltaTime"></param>
@@ -45,7 +54,7 @@ public interface IGameUnitAgent
     }
 
     /// <summary>
-    /// 停止GameObject
+    /// 停止GameUnit
     ///
     /// 1.该方法在游戏对象离开场景时调用。
     /// 2.主要用于清理数据
@@ -55,7 +64,7 @@ public interface IGameUnitAgent
     }
 
     /// <summary>
-    /// 当GameObject加入子场景时调用
+    /// 当GameUnit加入子场景时调用
     /// 注：启动时不会执行该方法，因为Start方法通常包含复杂的初始化流程，可避免更加混乱。
     /// </summary>
     /// <param name="gameUnit">游戏单位</param>
@@ -64,7 +73,7 @@ public interface IGameUnitAgent
     }
 
     /// <summary>
-    /// 当GameObject离开子场景时调用
+    /// 当GameUnit离开子场景时调用
     /// 注：停止时不会执行该方法。
     /// </summary>
     /// <param name="gameUnit">游戏单位</param>
@@ -80,11 +89,12 @@ public interface IGameUnitAgent
     /// </summary>
     /// <param name="gameUnit"></param>
     /// <param name="prevIndex">之前的索引</param>
-    void OnIndexChanged(GameUnit gameUnit, int prevIndex) {
+    /// <param name="index">新索引</param>
+    void OnIndexChanged(GameUnit gameUnit, int prevIndex, int index) {
     }
 
     /// <summary>
-    /// GameObject的Active状态发生变化
+    /// GameUnit的Active状态发生变化
     /// </summary>
     /// <param name="gameUnit"></param>
     void OnActiveChanged(GameUnit gameUnit) {
