@@ -1,0 +1,19 @@
+schema: spec-driven
+
+context: |
+  BigCat 是游戏开发工具集和 MMO 框架。开发以 C# 为主，Java 保留核心框架实现，Unity 提供客户端和编辑器相关模块。
+  csharp/ 存放 C# 运行时、开发工具和测试，java/ 存放 Java 核心框架和注解处理器，unity/ 存放 Unity 工程。
+  项目入口见 README.md。RPC、协议和文件加载设计见 docs/Rpc.md、docs/Protobuf.md 和 docs/FileReload.md。
+  OpenSpec 文档正文使用中文，保留模板的英文结构标题和 SHALL、MUST 等规范关键字。
+skillsScope: project
+
+rules:
+  proposal:
+    - 说明影响的模块。涉及共享接口或公共行为时，说明 C#、Java 和 Unity 各自的兼容性影响。
+  design:
+    - 涉及进程或线程模型、RPC 或协议时，说明受影响的边界、调用链和兼容性策略。
+    - 涉及程序集依赖时，保持运行时代码与编辑器代码的依赖边界。
+  specs:
+    - 用可验证的场景描述接口或用户可观察到的行为。
+  tasks:
+    - 标明受影响的模块和验证方式。涉及协议或代码生成时，列出需要同步更新的定义和生成步骤。

@@ -58,6 +58,19 @@ PS：因此下面的连接都已改为只指向csharp路径。
    都还未开始，只拟了一个目录。后续真正创作的时候，将会包含该项目中的一些设定的详细解释。  
    (其实，书籍的主要内容其实来源于我这几年的笔记，超1000篇，思考了太多问题，项目是笔记落地的体现)
 
+## OpenSpec
+
+项目使用 OpenSpec 的 `spec-driven` 流程。正在进行的变更放在 `openspec/changes/`，正式规范放在 `openspec/specs/`，撰写约定见 [OpenSpec 配置](openspec/config.yaml)。
+
+在项目根目录使用 Node.js 22.20.0 或更高版本和 pnpm 安装并查看变更：
+
+```sh
+pnpm install
+pnpm exec openspec list
+```
+
+项目技能统一放在 `.agents/skills/`。在 Codex 的技能列表中选择 `openspec-propose`，即可为新需求起草变更。
+
 ## 开源
 
 Q：我为什么开源呢？  
