@@ -22,7 +22,7 @@ namespace Wjybxx.BigCat.Fx
 {
 /// <summary>
 /// 共享字符串表中的字符串
-/// (考虑结构化代替int值，int值只适合Excel表字段导出时生成，不适合直接定义引用)
+/// (可以考虑支持value缓存，允许特殊情况下模拟接口)
 /// </summary>
 public readonly struct SstString : IEquatable<SstString>
 {

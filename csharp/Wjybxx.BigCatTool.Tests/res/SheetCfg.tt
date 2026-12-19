@@ -4,6 +4,13 @@ inst @file {
     data_class: true, 
 }
 
+// 共享字符串通过位置Id序列化，C#类型由Excel代码生成器映射。
+// @Options{nonGenerate: true}
+// @Namespace{cs: "Wjybxx.BigCat.Fx"}
+struct SstString {
+    readonly int32 locationId = 1;
+}
+
 // 物品类型枚举
 enum ItemType {
     Normal = 1;

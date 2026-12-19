@@ -20,7 +20,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using Wjybxx.BigCatTool.DataScript;
 using Wjybxx.BigCatTool.Excel;
 using Wjybxx.Commons;
 using Wjybxx.Commons.Collections;
@@ -220,10 +219,10 @@ public class SstGenerator : ISheetProcessor
     private void UpdateHeaders(Sheet sheet, List<Header> headers) {
         foreach (Header header in headers) {
             if (IsStringType(header.type)) {
-                sheet.headers[header.name] = header.WithType(DSKeywords.TYPE_INT32);
+                sheet.headers[header.name] = header.WithType(TYPE_SST_STRING);
             } else {
-                sheet.headers[header.name] = header.WithType(TYPE_LIST_INT32);
-                // 需要丢弃Element，否则会影响后续流程
+                sheet.headers[header.name] = header.WithType(TYPE_LIST_SST_STRING);
+                // 需要丢弃Element，否则会影响后续流程 - 元素类型可根据List/Map推断
                 List<Header> elementHeaders = CollectElementHeaders(sheet, header);
                 foreach (Header elementHeader in elementHeaders) {
                     sheet.headers.Remove(elementHeader.name);

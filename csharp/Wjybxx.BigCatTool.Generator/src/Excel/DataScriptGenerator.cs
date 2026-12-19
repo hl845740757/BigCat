@@ -134,7 +134,7 @@ public class DataScriptGenerator : ISheetProcessor
         string baseTypeName = null;
         Sheet? baseSheet = null;
         if (IsSubTypeSheet(mergedSheetName)) {
-            baseSheet = GetBaseSheet(mergedSheetName);
+            baseSheet = GetBaseSheet(_repository, mergedSheetName);
             baseTypeName = GetClassName(baseSheet.sheetName);
         }
         if (baseTypeName != null) {
@@ -157,16 +157,14 @@ public class DataScriptGenerator : ISheetProcessor
             if (IsListOrMapElement(header.name)) {
                 continue;
             }
-            GetOptions(header, out bool isIntern, out bool isReadonly, out bool nonSerialized);
+            DsonObject<string> options = ParseOptions(header.options);
+            bool isReadonly = GetBool(options, KEY_IS_READONLY);
+            bool nonSerialized = GetBool(options, KEY_NON_SERIALIZED);
             if (number == 1 && baseTypeName == null && !isParamSheet) {
-                isReadonly = true; // 普通表的第一列强制readonly
+                isReadonly = true; // 普通表的第一列强制readonly(主键)
             }
-            if (isIntern || nonSerialized) {
-                lines.Add($"    //@{DSAnnotations.OPTIONS}"
-                          + "{"
-                          + $"{DSAnnotations.KEY_SSTI}: {isIntern.ToString2()},"
-                          + $" {DSAnnotations.KEY_NON_SERIALIZED}: {nonSerialized.ToString2()}"
-                          + "}");
+            if (nonSerialized) {
+                lines.Add($"    //@{DSAnnotations.OPTIONS}{{{DSAnnotations.KEY_NON_SERIALIZED}: true}}");
             }
             if (isReadonly) {
                 lines.Add($"    readonly {header.type} {header.name} = {number++}; // {header.comment ?? header.name}");
@@ -187,22 +185,6 @@ public class DataScriptGenerator : ISheetProcessor
             }
         }
         lines.Add("}");
-    }
-
-    private static void GetOptions(Header header, out bool isIntern, out bool isReadonly, out bool nonSerialized) {
-        DsonObject<string> options = ParseOptions(header.options);
-        isIntern = GetBool(options, KEY_I18N) || GetBool(options, KEY_INTERN);
-        isReadonly = GetBool(options, KEY_IS_READONLY);
-        nonSerialized = GetBool(options, KEY_NON_SERIALIZED);
-    }
-
-    private Sheet GetBaseSheet(string mergedSheetName) {
-        string baseSheetName = GetBaseTypeSheetName(mergedSheetName);
-        Sheet sheet = _repository.GetSheet(baseSheetName) ?? _repository.GetSheet(GetFirstSheetName(mergedSheetName));
-        if (sheet == null) {
-            throw new Exception($"sheet {baseSheetName} not found.");
-        }
-        return sheet;
     }
 
     /// <summary>

@@ -28,6 +28,7 @@ using Wjybxx.Commons.Poet;
 using Wjybxx.Commons.Pool;
 using Wjybxx.Dson;
 using static Wjybxx.BigCatTool.DataScript.DSUtil;
+using static Wjybxx.BigCatTool.Generator.Excel.ExcelConstants;
 
 namespace Wjybxx.BigCatTool.Generator.Excel
 {
@@ -36,9 +37,9 @@ namespace Wjybxx.BigCatTool.Generator.Excel
 /// （仅适用为表格生成的DS文件生成csharp类，不是为任意的DS文件生成csharp类的）
 ///
 /// 生成内容：
-/// 1.根据tables.ds乘除对应的配置类。
+/// 1.根据tables.ds生成对应的配置类。
 /// 2.表格ds文件中的所有List和字典都将转换为不可变集合 -- 配置类要严格不可变。
-/// 3.如果是ssti字段，则会生成辅助属性，将字符串缓存到辅助字段。
+/// 3.共享字符串字段使用运行时的SstString结构体。
 /// 4.如果配置了字段的解码代理，则会调度到对应的代码上。
 ///
 /// <h3>非partial</h3>
@@ -55,6 +56,7 @@ namespace Wjybxx.BigCatTool.Generator.Excel
 public class ClassGenerator : ISheetProcessor
 {
     private static readonly ClassName TYPE_NAME_SERIAL_VERSION = ClassName.Get(typeof(SerializeVersion));
+    private static readonly ClassName TYPE_NAME_SST_STRING = ClassName.Get("Wjybxx.BigCat.Fx", TYPE_SST_STRING);
     private static readonly AttributeSpec processorInfo = GeneratorUtil.NewProcessorInfoAnnotation(typeof(ClassGenerator));
 
     private readonly DSRepository _dsRepository;
@@ -99,6 +101,9 @@ public class ClassGenerator : ISheetProcessor
                 }
                 DSNamedType namedType = (DSNamedType)element;
                 try {
+                    if (Annotation.GetBool(GetOptions(namedType), DSAnnotations.KEY_NON_GENERATE)) {
+                        continue;
+                    }
                     TypeSpec.Builder builder = _helper.Generate(namedType);
                     GeneratorUtil.WriteToFile(_cfg.outPath, csharpNamespace, builder.Build());
                 }
@@ -170,6 +175,7 @@ public class ClassGenerator : ISheetProcessor
         protected override ClassName? GetBuiltinMetaTypeName(DSNamedType originDefine) {
             return originDefine.Name switch
             {
+                TYPE_SST_STRING => TYPE_NAME_SST_STRING,
                 // 集合全部转不可变
                 DSKeywords.TYPE_LIST => TYPE_NAME_IMMUTABLE_LIST,
                 DSKeywords.TYPE_HASHSET => TYPE_NAME_IMMUTABLE_SET,

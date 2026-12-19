@@ -52,6 +52,7 @@ namespace Wjybxx.BigCatTool.Generator.Excel
 /// 4.允许表格使用Pointer类型，引用外部配置，反序列化时直接内联回表格。
 ///
 /// TODO 检测所有分表的Tuple类型的长度 -- 必须全部相同。
+/// TODO 不再导出数组格式，改回Object格式。
 /// </summary>
 public class DsonGenerator : ISheetProcessor
 {
@@ -258,7 +259,7 @@ public class DsonGenerator : ISheetProcessor
             }
             collection.Add(nameArray);
 
-            // 按脚本的字段定义顺序构建DsonArray -- 普通表构建为Array
+            // 按脚本的字段定义顺序构建DsonArray -- 普通表构建为Array TODO 改回Object
             int count1 = collection.Count;
             foreach (SheetRow sheetRow in sheet.valueRows) {
                 DsonArray<string> dsonArray = new DsonArray<string>(fields.Count);
@@ -397,7 +398,7 @@ public class DsonGenerator : ISheetProcessor
         if (string.IsNullOrWhiteSpace(rawValue)) {
             return namedType.Name switch
             {
-                DSKeywords.TYPE_INT32 => DsonInt32.ZERO,
+                DSKeywords.TYPE_INT32 or TYPE_SST_STRING => DsonInt32.ZERO,
                 DSKeywords.TYPE_INT64 => DsonInt64.ZERO,
                 DSKeywords.TYPE_FLOAT => DsonFloat.ZERO,
                 DSKeywords.TYPE_DOUBLE => DsonDouble.ZERO,
@@ -416,7 +417,7 @@ public class DsonGenerator : ISheetProcessor
         rawValue = rawValue.Trim();
         DsonValue value = namedType.Name switch
         {
-            DSKeywords.TYPE_INT32 => new DsonInt32(ParseInt32(rawValue)),
+            DSKeywords.TYPE_INT32 or TYPE_SST_STRING => new DsonInt32(ParseInt32(rawValue)),
             DSKeywords.TYPE_INT64 => new DsonInt64(ParseInt64(rawValue)),
             DSKeywords.TYPE_FLOAT => new DsonFloat(DsonTexts.ParseFloat(rawValue)),
             DSKeywords.TYPE_DOUBLE => new DsonDouble(DsonTexts.ParseDouble(rawValue)),
@@ -564,7 +565,7 @@ public class DsonGenerator : ISheetProcessor
 
     /** 检查数据兼容性 */
     private static void CheckValue(DSTypeElement elementType, DsonValue dsonValue) {
-        if (DSUtil.IsNumberType(elementType)) {
+        if (DSUtil.IsNumberType(elementType) || elementType.Name == TYPE_SST_STRING) {
             if (!dsonValue.DsonType.IsNumber()) {
                 throw new Exception($"invalid value: {dsonValue}");
             }

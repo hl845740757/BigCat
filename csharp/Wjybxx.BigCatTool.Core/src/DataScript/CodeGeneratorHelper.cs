@@ -473,7 +473,7 @@ public class CodeGeneratorHelper
                 copyMethodBuilder.AddModifiers(Modifiers.Virtual);
             }
         }
-        // 逐字段拷贝 - ssti字段不在namedType定义中
+        // 逐字段拷贝
         foreach (FieldSpec fieldSpec in copyFieldList) {
             copyMethodBuilder.codeBuilder.AddStatement("this.$L = src.$L", fieldSpec.name, fieldSpec.name);
         }

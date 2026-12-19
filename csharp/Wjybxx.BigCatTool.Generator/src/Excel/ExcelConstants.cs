@@ -43,18 +43,14 @@ public static class ExcelConstants
 
     /// <summary>
     /// Cell文本需要翻译
-    /// 1.支持String类型和List{String}类型。
-    /// 2.String会被修正为int类型，但使用时无感。
-    /// 3.List{string}会被修正为List{int}，但最终的代码会提供属性转换。
+    /// 支持string和List{string}，分别导出为SstString和List{SstString}。
     /// 
     /// <code>i18n: true</code>
     /// </summary>
     public const string KEY_I18N = "i18n";
     /// <summary>
     /// 字符串值需要池化
-    /// 1.支持String类型和List{String}类型。
-    /// 2.String会被修正为int类型，但使用时无感。
-    /// 3.List{string}会被修正为List{int}，但最终的代码会提供属性转换。
+    /// 支持string和List{string}，分别导出为SstString和List{SstString}。
     /// 
     /// <code>intern: true</code>
     /// </summary>
@@ -338,6 +334,8 @@ public static class ExcelConstants
 
     public const string TYPE_LIST_INT32 = "List<" + DSKeywords.TYPE_INT32 + ">";
     public const string TYPE_LIST_STRING = "List<" + DSKeywords.TYPE_STRING + ">";
+    public const string TYPE_SST_STRING = "SstString";
+    public const string TYPE_LIST_SST_STRING = "List<" + TYPE_SST_STRING + ">";
 
     /// <summary>
     /// 获取类型的默认值
@@ -564,6 +562,17 @@ public static class ExcelConstants
     /// <returns></returns>
     public static string GetBaseTypeSheetName(string sheetName) {
         return GetFirstSheetName(sheetName) + ".Base";
+    }
+
+    /// <summary>
+    /// 获取基类表的实例
+    /// </summary>
+    /// <param name="sheetName"></param>
+    /// <returns></returns>
+    internal static Sheet GetBaseSheet(SheetRepository repository, string sheetName) {
+        string baseSheetName = GetBaseTypeSheetName(sheetName);
+        return repository.GetSheet(baseSheetName) ?? repository.GetSheet(GetFirstSheetName(sheetName))
+               ?? throw new InvalidOperationException($"Base sheet '{baseSheetName}' not found for sheet '{sheetName}'.");
     }
 
     /// <summary>

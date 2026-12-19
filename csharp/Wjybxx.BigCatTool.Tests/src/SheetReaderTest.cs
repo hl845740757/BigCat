@@ -23,15 +23,18 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using Wjybxx.BigCat.Fx;
+using Wjybxx.BigCat.Util;
 using Wjybxx.BigCatTool.DataScript;
 using Wjybxx.BigCatTool.Excel;
 using Wjybxx.BigCatTool.Generator.Excel;
 using Wjybxx.Dson;
 using Wjybxx.Dson.Codec;
+using Wjybxx.Dson.IO;
 using Wjybxx.Dson.Text;
 
 namespace Wjybxx.BigCatTool.Tests
 {
+// 读 Excel → 生成共享字符串表 → 生成并解析 DataScript → 导出 Dson 和 C#
 public class SheetReaderTest
 {
     private static IDsonConverter converter;
@@ -61,6 +64,7 @@ public class SheetReaderTest
                 builder.AddCodec((IDsonCodec)Activator.CreateInstance(codecType)!);
             }
         }
+        builder.AddByCodecType(typeof(BuiltinCodecs.SstStringCodec));
         converter = builder.Build();
     }
 
@@ -92,6 +96,7 @@ public class SheetReaderTest
         foreach (Sheet sheet in ExcelUtil.Read(fileInfo, readerOptions)) {
             repository.AddSheet(sheet);
         }
+        new SheetInheritanceValidator(repository).Execute();
         // 字符串转换在生成代码和导出文本之前
         string sstDir = outDir + "/sst";
         new SstGenerator(repository, sstDir).Execute();
@@ -136,9 +141,6 @@ public class SheetReaderTest
         Console.WriteLine("str1: " + str1);
         Console.WriteLine("str2: " + str2);
         Console.WriteLine("ReferenceEquals:" + ReferenceEquals(str1, str2));
-
-        // Console.WriteLine(SstMgr.GetString(11)); // 预加载的字符串
-        // Console.WriteLine(SstMgr.GetString(201)); // 延迟加载的字符串
     }
 
     private static T GetConfig<T>(List<object> list) where T : class {
