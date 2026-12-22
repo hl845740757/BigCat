@@ -11,6 +11,8 @@
 - 保持运行时、开发工具和编辑器的依赖边界。运行时代码不得依赖编辑器程序集，通用 C# 模块尽量避免依赖 Unity。
 - 调查或修改相关机制时，查阅 [RPC 设计](docs/Rpc.md)、[Protobuf 规范](docs/Protobuf.md) 或[文件加载流程](docs/FileReload.md)。涉及共享接口时，检查 C#、Java 和 Unity 中受影响的调用方。
 - 项目技能统一放在 [`.agents/skills/`](.agents/skills/)。
+- 在新增代码或修改代码行为前，读取并遵循 [code-assum](.agents/skills/code-assum/SKILL.md) 技能，检查并按需记录代码依赖和有意偏离约束的权衡。
+- 在新增代码或修改代码行为前，读取并遵循 [code-scope](.agents/skills/code-scope/SKILL.md) 技能，按工程可达范围判断防御性代码是否必要。
 
 ## 构建与验证
 
