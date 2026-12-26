@@ -64,7 +64,7 @@ public abstract class GComponent
 
     #region Props
 
-    public ComponentId Cid {
+    public ComponentId Id {
         get => _cid ??= ID_POOL.ValueOf(GetType(), ID_INTERCEPTOR);
         set {
             if (_cid != null) {
@@ -105,7 +105,7 @@ internal class GComponentListHelper : IComponentListHelper<GComponent>
     public static readonly GComponentListHelper Inst = new GComponentListHelper();
 
     public ComponentId GetCid(GComponent element) {
-        return element.Cid;
+        return element.Id;
     }
 
     public GComponent? GetNext(GComponent element) {

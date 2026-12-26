@@ -162,7 +162,7 @@ public sealed class GameUnit
         _status = ComponentStatus.Initialized;
         // 初始化模块 - 注入实体引用
         foreach (GComponent component in _components) {
-            if (component.Cid.shared) continue;
+            if (component.Id.shared) continue;
             component.SetEntity(this);
         }
     }
@@ -176,7 +176,7 @@ public sealed class GameUnit
             throw new InvalidOperationException("already destroyed");
         }
         foreach (GComponent component in _components) {
-            if (component.Cid.shared) continue;
+            if (component.Id.shared) continue;
             component.Reset();
         }
         indexes.Clear();
@@ -202,7 +202,7 @@ public sealed class GameUnit
         }
         _status = ComponentStatus.Destroyed;
         foreach (GComponent component in _components) {
-            if (component.Cid.shared) continue;
+            if (component.Id.shared) continue;
             component.SetEntity(null); // 清理引用
         }
         _scene = null;
@@ -225,8 +225,8 @@ public sealed class GameUnit
     /// <param name="addFirst">是否添加到首部，通常用于插入基础组件</param>
     public void AddComponent(GComponent comp, bool addFirst = false) {
         if (_status != ComponentStatus.New) throw new InvalidOperationException();
-        if (_indexedComponents.Count(comp.Cid) >= comp.Cid.maxCount) {
-            throw new InvalidOperationException($"countLimit: {comp.Cid.maxCount}");
+        if (_indexedComponents.Count(comp.Id) >= comp.Id.maxCount) {
+            throw new InvalidOperationException($"countLimit: {comp.Id.maxCount}");
         }
         if (addFirst) {
             _components.Insert(0, comp);

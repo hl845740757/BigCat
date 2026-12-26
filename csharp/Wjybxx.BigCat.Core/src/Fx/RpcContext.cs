@@ -122,7 +122,7 @@ public struct RpcContext<T>
     /// </summary>
     /// <param name="code">错误码</param>
     /// <param name="msg">附加消息</param>
-    public void SendError(int code, string? msg) {
+    public void SendError(int code, string? msg = null) {
         if (invokeType == RpcInvokeType.ONEWAY) {
             return;
         }

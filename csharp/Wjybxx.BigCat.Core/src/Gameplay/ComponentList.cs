@@ -50,7 +50,7 @@ public sealed class ComponentList<T> where T : class
 {
     private T?[] _elements;
     private readonly IComponentListHelper<T> _helper;
-    private GBitSet _elementsMask;
+    private GBitSet _elementsMask; // id掩码，即使index重叠也不影响
 
     public ComponentList(IComponentListHelper<T> helper, int capacity = 0) {
         _helper = helper;
@@ -188,7 +188,7 @@ public sealed class ComponentList<T> where T : class
         T? head = _elements[cid.cacheIndex];
         if (head == null) {
             _elements[cid.cacheIndex] = component;
-            _elementsMask.Set(cid.cacheIndex);
+            _elementsMask.Set(cid.Id);
             return;
         }
         //
@@ -216,7 +216,7 @@ public sealed class ComponentList<T> where T : class
                 _helper.SetNext(component, null);
                 if (next == null) {
                     _elements[cid.cacheIndex] = null;
-                    _elementsMask.Unset(cid.cacheIndex);
+                    _elementsMask.Unset(cid.Id);
                 } else {
                     _elements[cid.cacheIndex] = next;
                 }

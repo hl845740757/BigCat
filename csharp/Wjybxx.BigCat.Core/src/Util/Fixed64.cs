@@ -102,15 +102,20 @@ public readonly struct Fixed64 : IEquatable<Fixed64>, IComparable<Fixed64>
     /// <summary>
     /// 转换为浮点数
     /// </summary>
-    /// <returns></returns>
     public double ToDouble() {
         return rawValue / (double)Scale;
     }
 
+    /// <summary>
+    /// 转换为32位整数，小数部分向零截断。
+    /// </summary>
     public int ToInt32() {
         return (int)(rawValue / Scale);
     }
 
+    /// <summary>
+    /// 转化为32位浮点数
+    /// </summary>
     public float ToFloat() {
         return (float)(rawValue / (double)Scale);
     }

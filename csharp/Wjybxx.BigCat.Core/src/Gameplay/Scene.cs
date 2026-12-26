@@ -198,7 +198,7 @@ public sealed class Scene
         _status = ComponentStatus.Initialized;
         // 初始化模块
         foreach (SComponent component in _components) {
-            if (component.Cid.shared) {
+            if (component.Id.shared) {
                 continue;
             }
             if (component.Status == ComponentStatus.New) {
@@ -207,7 +207,7 @@ public sealed class Scene
         }
         // 解决模块之间的依赖
         foreach (SComponent component in _components) {
-            if (component.Cid.shared) {
+            if (component.Id.shared) {
                 continue;
             }
             component.ResolveDependence();
@@ -223,7 +223,7 @@ public sealed class Scene
         // Start -- 顺序启动，出现任何异常直接退出
         _agent?.OnStart();
         foreach (SComponent component in _components) {
-            if (!component.Cid.IsPrivateScript) {
+            if (!component.Id.IsPrivateScript) {
                 continue;
             }
             component.InvokeStart();
@@ -246,7 +246,7 @@ public sealed class Scene
         // Stop - 逆序
         for (int index = _components.Count - 1; index >= 0; index--) {
             SComponent component = _components[index];
-            if (!component.Cid.IsPrivateScript) {
+            if (!component.Id.IsPrivateScript) {
                 continue;
             }
             if (component.Status != ComponentStatus.Running
@@ -281,7 +281,7 @@ public sealed class Scene
         }
         Stop();
         foreach (SComponent component in _components) {
-            if (component.Cid.shared) continue;
+            if (component.Id.shared) continue;
             if (component.Status == ComponentStatus.New) continue;
             component.Reset();
         }
@@ -307,7 +307,7 @@ public sealed class Scene
         Stop();
         _status = ComponentStatus.Destroyed;
         foreach (SComponent component in _components) {
-            if (component.Cid.shared) continue;
+            if (component.Id.shared) continue;
             if (component.Status == ComponentStatus.New) continue;
             try {
                 component.InvokeDestroy();
@@ -379,7 +379,7 @@ public sealed class Scene
                 component.EarlyUpdate();
             }
             catch (Exception e) {
-                logger.Warn(e, "component.EarlyUpdate caught exception, cid: " + component.Cid);
+                logger.Warn(e, "component.EarlyUpdate caught exception, cid: " + component.Id);
             }
         }
         list.EndItr();
@@ -405,7 +405,7 @@ public sealed class Scene
                 component.FixedUpdate();
             }
             catch (Exception e) {
-                logger.Warn(e, "component.FixedUpdate caught exception, cid: " + component.Cid);
+                logger.Warn(e, "component.FixedUpdate caught exception, cid: " + component.Id);
             }
         }
         list.EndItr();
@@ -430,7 +430,7 @@ public sealed class Scene
                 component.Update();
             }
             catch (Exception e) {
-                logger.Warn(e, "component.Update caught exception, cid: " + component.Cid);
+                logger.Warn(e, "component.Update caught exception, cid: " + component.Id);
             }
         }
         list.EndItr();
@@ -455,7 +455,7 @@ public sealed class Scene
                 component.LateUpdate();
             }
             catch (Exception e) {
-                logger.Warn(e, "component.LateUpdate caught exception, cid: " + component.Cid);
+                logger.Warn(e, "component.LateUpdate caught exception, cid: " + component.Id);
             }
         }
         list.EndItr();
@@ -466,7 +466,7 @@ public sealed class Scene
         List<SComponent> components = new List<SComponent>(_components);
         components.Sort(ComponentUtil.UpdateOrderComparer);
         foreach (SComponent component in components) {
-            if (!component.Cid.IsPrivateScript) {
+            if (!component.Id.IsPrivateScript) {
                 continue;
             }
             AddToUpdateList(component);
@@ -508,8 +508,8 @@ public sealed class Scene
     /// <param name="addFirst">是否添加到首部，通常用于插入基础组件</param>
     public void AddComponent(SComponent comp, bool addFirst = false) {
         if (_status != ComponentStatus.New) throw new InvalidOperationException();
-        if (_indexedComponents.Count(comp.Cid) >= comp.Cid.maxCount) {
-            throw new InvalidOperationException($"countLimit: {comp.Cid.maxCount}");
+        if (_indexedComponents.Count(comp.Id) >= comp.Id.maxCount) {
+            throw new InvalidOperationException($"countLimit: {comp.Id.maxCount}");
         }
         if (addFirst) {
             _components.Insert(0, comp);

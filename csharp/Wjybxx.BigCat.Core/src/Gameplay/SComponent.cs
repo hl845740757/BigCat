@@ -95,7 +95,7 @@ public abstract class SComponent
 
     #region Props
 
-    public ComponentId Cid {
+    public ComponentId Id {
         get => _cid ??= ID_POOL.ValueOf(GetType());
         set {
             if (_status != ComponentStatus.New) {
@@ -171,7 +171,7 @@ internal class SComponentListHelper : IComponentListHelper<SComponent>
     public static readonly SComponentListHelper Inst = new SComponentListHelper();
 
     public ComponentId GetCid(SComponent element) {
-        return element.Cid;
+        return element.Id;
     }
 
     public SComponent? GetNext(SComponent element) {

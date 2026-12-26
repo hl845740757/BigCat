@@ -91,11 +91,11 @@ internal static class ComponentUtil
         public int Compare(SComponent x, SComponent y) {
             // ReSharper disable PossibleNullReferenceException
             // 分组排序：先排group再排order
-            int r = x.Cid.updateGroup.CompareTo(y.Cid.updateGroup);
+            int r = x.Id.updateGroup.CompareTo(y.Id.updateGroup);
             if (r != 0) return r;
 
-            int lhs = x.Cid.updateOrder;
-            int rhs = y.Cid.updateOrder;
+            int lhs = x.Id.updateOrder;
+            int rhs = y.Id.updateOrder;
             // -1排后面
             if (lhs == -1 || rhs == -1) {
                 if (lhs == -1 && rhs == -1) return 0; // 两者都是-1时必须对称，否则Sort可能抛异常
